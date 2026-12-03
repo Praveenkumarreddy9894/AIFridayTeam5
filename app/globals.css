@@ -121,4 +121,28 @@
     box-shadow:inset 0 1px 0 var(--hl), 0 12px 32px rgba(0,0,0,.18);
   }
   .mono-label { font-family:var(--font-mono); font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--muted-foreground); }
+
+  /* Marquee (components/app/marquee.tsx) */
+  .marquee-viewport {
+    overflow:hidden;
+    mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-image:linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+  .marquee-track {
+    display:flex; width:max-content;
+    animation:marquee-x var(--marquee-duration, 40s) linear infinite;
+  }
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  .marquee[data-paused="true"] .marquee-track { animation-play-state:paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-viewport { overflow-x:auto; mask-image:none; -webkit-mask-image:none; }
+    .marquee-track { animation:none !important; }
+    .marquee-track > [aria-hidden="true"], .marquee-toggle { display:none; }
+  }
+}
+
+@keyframes marquee-x {
+  from { transform:translateX(0); }
+  to   { transform:translateX(-50%); }
 }
