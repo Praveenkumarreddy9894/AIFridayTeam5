@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D1 · Problem &amp; Success Snapshot · Real-Time Fraud Detection</title>
+<style>
+  :root{
+    --ink:#1b2430; --muted:#5b6675; --line:#d9dee5; --bg:#ffffff; --panel:#f5f7fa;
+    --brand:#3b3f8f; --brand-soft:#ecedf8; --accent:#b8860b; --accent-soft:#fbf3df;
+    --crit:#9b1c1c; --crit-soft:#fbe7e7; --high:#b45309; --high-soft:#fdf0e1;
+    --med:#1d4ed8; --med-soft:#e6eefc; --ok:#166534; --ok-soft:#e4f4e8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",Inter,Arial,sans-serif}
+  .page{max-width:1080px;margin:0 auto;padding:32px 40px 64px}
+  header.doc{border-bottom:3px solid var(--brand);padding-bottom:16px;margin-bottom:24px}
+  .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);font-weight:700}
+  h1{font-size:28px;line-height:1.2;margin:6px 0 10px}
+  h2{font-size:20px;margin:36px 0 6px;color:var(--brand);border-bottom:1px solid var(--line);padding-bottom:6px}
+  h2 .num{color:var(--muted);font-weight:600;margin-right:6px}
+  .msg{font-weight:600;margin:4px 0 14px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--ink)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+  .t-fact{background:var(--ok-soft);color:var(--ok)}
+  .t-inf{background:var(--med-soft);color:var(--med)}
+  .t-asm{background:var(--accent-soft);color:#7a5a00}
+  .t-crit{background:var(--crit-soft);color:var(--crit)}
+  .t-high{background:var(--high-soft);color:var(--high)}
+  .t-med{background:var(--med-soft);color:var(--med)}
+  table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+  th{background:var(--panel);font-weight:700}
+  caption{caption-side:top;text-align:left;font-weight:700;padding:4px 0;color:var(--muted);font-size:13px}
+  .exec{border:2px solid var(--brand);border-radius:10px;padding:18px 22px;background:var(--brand-soft)}
+  .exec h2{margin-top:0;border:none;padding:0}
+  .exec .answer{font-size:17px;font-weight:700;margin:4px 0 12px}
+  .grid{display:grid;gap:12px}
+  .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  .card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#fff}
+  .card h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--brand)}
+  .kpi{font-size:26px;font-weight:800;color:var(--brand);line-height:1.1}
+  .kpi small{font-size:13px;font-weight:600;color:var(--muted)}
+  .note{font-size:12.5px;color:var(--muted)}
+  .callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:4px;margin:12px 0}
+  .funnel .row{display:grid;grid-template-columns:260px 1fr 150px;align-items:center;gap:12px;margin:8px 0}
+  .bar{height:30px;border-radius:4px;display:flex;align-items:center;padding-left:10px;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+  .funnel .lbl{font-size:13.5px}
+  .funnel .val{font-size:13px;color:var(--muted);text-align:right}
+  .tl{display:grid;grid-template-columns:repeat(5,1fr);margin:14px 0 4px}
+  .tl .step{border-top:4px solid var(--brand);padding:10px 10px 0 0;font-size:13px}
+  .tl .step b{display:block;color:var(--brand)}
+  .tl .brk{margin-top:6px;background:var(--crit-soft);color:var(--crit);border-radius:4px;padding:4px 6px;font-size:12px}
+  ul.tight{margin:6px 0;padding-left:20px}ul.tight li{margin:2px 0}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;color:var(--muted)}
+  nav.toc{font-size:13px;background:var(--panel);border-radius:8px;padding:10px 16px;margin:16px 0}
+  nav.toc a{color:var(--brand);text-decoration:none;margin-right:14px;white-space:nowrap}
+  @media print{.page{padding:0 8mm}h2{break-after:avoid}table,.card,.exec,.funnel,.tl{break-inside:avoid}}
+  @media (max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}.funnel .row{grid-template-columns:1fr}.tl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="doc">
+  <div class="eyebrow">Sample deliverable · Banking · AI for Industry / Classical ML · D1</div>
+  <h1>Real-Time Transaction Fraud Detection: Problem &amp; Success Snapshot</h1>
+  <div class="meta">
+    <span><b>Version</b> 1.0 (sample)</span>
+    <span><b>Date</b> 2 Dec 2026</span>
+    <span><b>Owner</b> AI Friday Team 5</span>
+    <span><b>Audience</b> Head of Fraud Risk, CRO office, Payments platform leadership</span>
+    <span><b>Classification</b> Training exercise. The brief gives no volumes; every number marked <span class="tag t-asm">Illustrative</span> is a planning assumption, not bank data.</span>
+  </div>
+</header>
+
+<!-- ================= EXECUTIVE SUMMARY ================= -->
+<section class="exec">
+  <h2>Executive summary</h2>
+  <p class="answer">The bank's real problem is not "too little fraud caught" alone. It is that fraud catch, customer friction and analyst capacity are traded off blindly, with static rules, no explanations and no feedback loop. Success means catching more fraud value inside the payment-authorisation time limit, while disrupting fewer genuine customers and giving analysts a ranked, explainable queue they can actually clear.</p>
+  <div class="grid g2">
+    <div class="card"><h4>Situation</h4>Every card and online transaction must be approved, challenged or declined within the authorisation window. Fraud patterns change faster than manually maintained rules.</div>
+    <div class="card"><h4>Complication</h4>Fraud is rare, so labelled examples are scarce. Rules tuned to catch more also block many genuine customers. Alerts exceed analyst capacity, and decisions cannot be explained to customers, analysts or auditors.</div>
+    <div class="card"><h4>Governing question</h4>How can the bank score every transaction in real time, combining known-pattern rules with learned behaviour, so that detection improves, false positives fall, every decision is explainable, and the system adapts to new fraud with human control?</div>
+    <div class="card"><h4>What D1 establishes</h4>Six root-cause hypotheses, 12 stakeholders, 10 constraints, 10 labelled assumptions, and 8 success measures plus 4 guardrails, each with a baseline method and owner. The brief's ML techniques are treated as candidates for D2, not decisions.</div>
+  </div>
+  <div class="callout" style="margin-top:14px"><b>Decision requested:</b> (1) Approve the problem framing and the success measures, judged together as a <i>detection-versus-friction</i> trade-off rather than accuracy alone. (2) Approve the guardrails: no automated permanent account action, no protected attributes as model inputs, and authorisation keeps working if scoring fails. (3) Approve Week-0 access to de-identified historical transactions with fraud labels (≥ 100K, per the brief) for baselining.</div>
+</section>
+
+<nav class="toc">
+  <a href="#scale">1 Scale</a><a href="#problem">2 Problem</a><a href="#diagnosis">3 Diagnosis</a><a href="#stakeholders">4 Stakeholders</a><a href="#scope">5 Scope</a><a href="#constraints">6 Constraints</a><a href="#assumptions">7 Assumptions</a><a href="#success">8 Success</a><a href="#decision">9 Key decisions</a><a href="#ai">10 AI boundary</a><a href="#trace">11 Traceability</a><a href="#next">12 Next steps</a><a href="#appx">Appendix</a>
+</nav>
+
+<!-- ================= 1. SCALE ================= -->
+<h2 id="scale"><span class="num">1</span>Illustrative scale: every 1,000 frauds stopped by today's rules may cost about 10,000 disrupted genuine customers</h2>
+<p class="msg">The brief has no volumes, so this is a transparent planning model (ranges in §7). Its purpose is to show the shape of the problem. The bank's actual figures replace it in Week 0.</p>
+
+<div class="funnel">
+  <div class="row"><div class="lbl">Transactions per day <span class="tag t-asm">Illustrative</span></div><div class="bar" style="width:100%;background:#3b3f8f">1,000,000</div><div class="val">100%</div></div>
+  <div class="row"><div class="lbl">Fraudulent (0.2%) <span class="tag t-asm">Illustrative</span></div><div class="bar" style="width:20%;background:#9b1c1c">2,000</div><div class="val">0.2% of volume</div></div>
+  <div class="row"><div class="lbl">Caught by current rules (50%) <span class="tag t-asm">Illustrative</span></div><div class="bar" style="width:10%;background:#166534">1,000</div><div class="val">1,000 missed</div></div>
+  <div class="row"><div class="lbl">Genuine transactions flagged (10 per fraud caught) <span class="tag t-asm">Illustrative</span></div><div class="bar" style="width:50%;background:#b45309">10,000</div><div class="val">customer friction</div></div>
+  <div class="row"><div class="lbl">Analyst review capacity <span class="tag t-asm">Illustrative</span></div><div class="bar" style="width:16%;background:#1d4ed8">3,200</div><div class="val">29% of 11,000 flags</div></div>
+</div>
+
+<div class="grid g3" style="margin-top:14px">
+  <div class="card"><div class="kpi">~200 <small>fraud labels</small></div><div class="note">At 0.2% fraud, a 100K-transaction dataset (the brief's minimum) holds only ~200 fraud examples. Class imbalance is the main modelling risk, and a larger or longer labelled history is needed. <span class="tag t-inf">Calculated</span></div></div>
+  <div class="card"><div class="kpi">~71% <small>unreviewed</small></div><div class="note">Analysts can review ~3,200 of ~11,000 flags. Without risk-based ranking, the highest-value fraud may never be looked at. <span class="tag t-inf">Calculated</span></div></div>
+  <div class="card"><div class="kpi">10 : 1 <small>false : true</small></div><div class="note">Ten genuine customers disrupted for each fraud caught. Reducing this ratio is as important as raising detection. <span class="tag t-asm">Illustrative</span></div></div>
+</div>
+
+<!-- ================= 2. PROBLEM ================= -->
+<h2 id="problem"><span class="num">2</span>Problem statement: static, unexplained decisions force a bad choice between losses and customer friction</h2>
+<p><b>Problem.</b> The bank must decide on every transaction in real time, but its fraud controls rely mainly on static rules. These do not use behavioural, device or merchant context together, give no reason a person can understand, and do not learn from confirmed outcomes. New fraud patterns therefore get through until someone writes a rule. Tightening the rules blocks genuine customers. Alerts arrive faster than analysts can clear them, and in no order of risk. Nobody can show regulators or customers why a payment was stopped.</p>
+<div class="grid g4">
+  <div class="card"><h4>Customers</h4>Fraud victims suffer loss and distress. Genuine customers face declined cards, step-up challenges and blocked accounts.</div>
+  <div class="card"><h4>Financial</h4>Direct fraud losses, chargeback and dispute costs, and lost revenue from abandoned genuine transactions.</div>
+  <div class="card"><h4>Operational</h4>Analyst overload, inconsistent case handling, and rules maintained by hand without performance feedback.</div>
+  <div class="card"><h4>Regulatory &amp; reputational</h4>Decisions that cannot be explained or audited. Model-risk and data-protection exposure.</div>
+</div>
+
+<!-- ================= 3. DIAGNOSIS ================= -->
+<h2 id="diagnosis"><span class="num">3</span>Current-state diagnosis: six breakdowns across the transaction lifecycle; missing feedback (B6) is why the others persist</h2>
+<div class="tl">
+  <div class="step"><b>1 · Transaction</b>Card, online or mobile payment arrives.<div class="brk">B1 Context data not joined</div></div>
+  <div class="step"><b>2 · Real-time check</b>Static rules applied in the authorisation window.<div class="brk">B2 Misses new patterns · B3 High false positives</div></div>
+  <div class="step"><b>3 · Decision</b>Approve, challenge or decline.<div class="brk">B4 No explanation</div></div>
+  <div class="step"><b>4 · Alert review</b>Analysts work an unranked queue.<div class="brk">B5 Unprioritised alerts</div></div>
+  <div class="step"><b>5 · Outcome</b>Fraud confirmed days to weeks later (e.g. chargeback).<div class="brk">B6 Outcomes not fed back</div></div>
+</div>
+<p class="note">The brief describes the target capabilities, not today's state. Each breakdown below is inferred from the capability the brief asks for, and is labelled as a hypothesis.</p>
+
+<table>
+  <caption>Table 3.1 Breakdown → impact → hypothesised root cause → severity</caption>
+  <tr><th>ID</th><th>Breakdown <span class="tag t-inf">Inferred from brief</span></th><th>Business impact</th><th>Hypothesised root cause <span class="tag t-asm">To validate</span></th><th>Severity &amp; reason</th><th>Measured by</th></tr>
+  <tr><td>B1</td><td>Transaction, user-behaviour, merchant, location and device data are not combined at decision time</td><td>Decisions ignore the context that separates fraud from unusual-but-genuine activity</td><td>Data sits in separate systems, mostly loaded in batches. There is no real-time profile of each customer's normal behaviour.</td><td><span class="tag t-high">High</span> Limits both detection and false-positive reduction</td><td>S1, S2</td></tr>
+  <tr><td>B2</td><td>New fraud patterns are missed</td><td>Losses keep growing until a rule is written by hand</td><td>Detection is rule-only, with no way to flag unusual behaviour that has never been seen before.</td><td><span class="tag t-crit">Critical</span> Direct financial loss and customer harm</td><td>S1, S7</td></tr>
+  <tr><td>B3</td><td>High false positives</td><td>Genuine customers are declined or challenged, abandon payments and complain</td><td>Rules are coarse thresholds that ignore individual behaviour. They are tightened after losses, not tuned against friction.</td><td><span class="tag t-high">High</span> Customer attrition and contact-centre load</td><td>S2, S3</td></tr>
+  <tr><td>B4</td><td>Decisions are not explainable</td><td>Analysts cannot act quickly, and customers and auditors get no reason</td><td>Rule hits are not translated into reasons, and no explanation layer exists.</td><td><span class="tag t-high">High</span> Regulatory and model-governance exposure</td><td>S5</td></tr>
+  <tr><td>B5</td><td>Alerts are not prioritised</td><td>High-value fraud waits behind low-risk alerts, and analyst time is wasted</td><td>The queue is first-in-first-out with no risk score or likely-loss ranking.</td><td><span class="tag t-high">High</span> Capacity gap (~71% unreviewed in the illustrative model)</td><td>S6</td></tr>
+  <tr><td>B6</td><td>Confirmed outcomes are not fed back, and controls are not monitored</td><td>Performance decays unnoticed, and the same mistakes repeat</td><td>Analyst decisions and chargebacks are not captured as labels. There is no drift monitoring.</td><td><span class="tag t-crit">Critical</span> Root cause that keeps B2 and B3 in place</td><td>S7, S8</td></tr>
+</table>
+
+<!-- ================= 4. STAKEHOLDERS ================= -->
+<h2 id="stakeholders"><span class="num">4</span>Stakeholders: customers carry both sides of the trade-off, and analysts are the bottleneck</h2>
+<table>
+  <caption>Table 4.1 Stakeholders, needs and pilot role</caption>
+  <tr><th>Stakeholder</th><th>Need / concern</th><th>Role</th></tr>
+  <tr><td>Genuine customers</td><td>Payments approved without friction; quick resolution if challenged</td><td>Affected: friction measured (S2, S3)</td></tr>
+  <tr><td>Fraud victims</td><td>Fraud stopped early; fast, fair reimbursement</td><td>Affected: protection measured (S1)</td></tr>
+  <tr><td>Head of Fraud Risk (sponsor)</td><td>Lower losses at acceptable friction and cost</td><td>Accountable: thresholds, go/no-go</td></tr>
+  <tr><td>Fraud analysts &amp; operations manager</td><td>Ranked queue, clear reasons, manageable volume</td><td>Responsible: alert review, case decisions, labels</td></tr>
+  <tr><td>Data science / ML team</td><td>Quality labelled data, features, monitoring</td><td>Responsible: models, scoring, retraining</td></tr>
+  <tr><td>Payments / authorisation platform owner</td><td>No added latency; no outage of authorisation</td><td>Responsible: real-time integration, fallback</td></tr>
+  <tr><td>Compliance</td><td>Regulatory rules applied; decisions explainable and recorded</td><td>Approver: regulatory rule set, explanations</td></tr>
+  <tr><td>Model risk management</td><td>Independent validation, documentation, change control</td><td>Approver: model release and retraining</td></tr>
+  <tr><td>Data protection officer</td><td>Lawful use of personal, location and device data; minimisation</td><td>Approver: data use and retention</td></tr>
+  <tr><td>Customer service &amp; disputes</td><td>Explain declines; handle false-positive complaints</td><td>Consulted: customer messaging</td></tr>
+  <tr><td>Merchants</td><td>Fewer false declines on genuine sales</td><td>Informed</td></tr>
+  <tr><td>Regulators / card schemes (external)</td><td>Compliance with applicable fraud, authentication and reporting rules</td><td>External requirement (jurisdiction to confirm, Q4)</td></tr>
+</table>
+
+<!-- ================= 5. SCOPE ================= -->
+<h2 id="scope"><span class="num">5</span>Scope: real-time scoring and the analyst workflow for payment fraud, not AML or credit decisions</h2>
+<div class="grid g3">
+  <div class="card"><h4>In scope</h4><ul class="tight">
+    <li>Real-time risk scoring of card and online/mobile payment transactions</li>
+    <li>Rule engine for known fraud patterns and regulatory rules</li>
+    <li>Machine-learning detection (supervised models plus anomaly detection)</li>
+    <li>Risk score with a human-readable explanation</li>
+    <li>Analyst alert queue with risk-based prioritisation</li>
+    <li>Model monitoring, outcome feedback and controlled retraining</li></ul></div>
+  <div class="card"><h4>Out of scope</h4><ul class="tight">
+    <li>Anti-money-laundering monitoring and suspicious-activity reporting</li>
+    <li>Credit or lending decisions</li>
+    <li>Reimbursement and chargeback processing itself</li>
+    <li>Replacing the core banking or card-authorisation system</li>
+    <li>Automated permanent account closure</li></ul></div>
+  <div class="card"><h4>Deferred (named stage)</h4><ul class="tight">
+    <li>Choice of rules/ML combination and architecture → <b>D2</b></li>
+    <li>Decision thresholds, workflow, analyst approvals → <b>D3</b></li>
+    <li>Model test on labelled data and latency spike → <b>D4</b></li>
+    <li>Roll-out, owners, risk register, monitoring cadence → <b>D5</b></li>
+    <li>Application/account-opening fraud → later phase</li></ul></div>
+</div>
+
+<!-- ================= 6. CONSTRAINTS ================= -->
+<h2 id="constraints"><span class="num">6</span>Constraints: latency, explainability and label scarcity shape every design option</h2>
+<table>
+  <caption>Table 6.1 Constraints and design implications</caption>
+  <tr><th>ID</th><th>Constraint</th><th>Source</th><th>Implication for D2/D3</th></tr>
+  <tr><td>C1</td><td>Decisions must be made in real time, inside the authorisation window</td><td><span class="tag t-fact">Brief</span></td><td>Scoring has a strict latency budget (A3). Heavy models may need to run in a second, asynchronous stage.</td></tr>
+  <tr><td>C2</td><td>Minimise disruption to legitimate customers</td><td><span class="tag t-fact">Brief</span></td><td>Optimise against false positives, not accuracy. Offer step-up challenge as a middle path between approve and decline.</td></tr>
+  <tr><td>C3</td><td>Decisions must come with explanations</td><td><span class="tag t-fact">Brief</span></td><td>Model choice and the explanation method must work together. Explanations must be in business terms.</td></tr>
+  <tr><td>C4</td><td>Must adapt to new fraud patterns</td><td><span class="tag t-fact">Brief</span></td><td>An outcome feedback loop, drift monitoring and governed retraining are needed. Anomaly detection covers patterns with no labels yet.</td></tr>
+  <tr><td>C5</td><td>Known patterns and regulatory requirements enforced by rules</td><td><span class="tag t-fact">Brief</span></td><td>Rules stay as deterministic, auditable controls. ML adds to them and does not replace mandatory rules.</td></tr>
+  <tr><td>C6</td><td>Labelled history of ≥ 100K transactions available</td><td><span class="tag t-fact">Brief</span></td><td>Few fraud labels (~200 at 0.2%), so imbalance handling and honest evaluation are needed (precision/recall, not accuracy).</td></tr>
+  <tr><td>C7</td><td>Fraud labels arrive late (days to weeks)</td><td><span class="tag t-inf">Domain inference</span></td><td>Monitoring must use leading indicators (score drift, alert rates) as well as delayed labels.</td></tr>
+  <tr><td>C8</td><td>Personal, location and device data must be protected</td><td><span class="tag t-inf">Domain inference</span></td><td>Data minimisation, pseudonymisation and access control. No raw identifiers in analytics or AI tools.</td></tr>
+  <tr><td>C9</td><td>Protected characteristics must not drive decisions</td><td><span class="tag t-inf">Domain inference</span></td><td>Exclude protected attributes and test for proxy bias across customer groups.</td></tr>
+  <tr><td>C10</td><td>Models in banking need independent validation and change control</td><td><span class="tag t-inf">Domain inference</span></td><td>Retraining cannot be fully automatic. Every model release has a human approval gate.</td></tr>
+</table>
+
+<!-- ================= 7. ASSUMPTIONS ================= -->
+<h2 id="assumptions"><span class="num">7</span>Assumptions: the planning numbers are placeholders, and A3 (latency budget) and A5 (label quality) could change the design</h2>
+<table>
+  <caption>Table 7.1 Assumption register</caption>
+  <tr><th>ID</th><th>Assumption</th><th>Plausible range</th><th>Impact if wrong</th><th>Validation · owner</th></tr>
+  <tr><td>A1</td><td>Volume ≈ 1,000,000 transactions/day</td><td>0.5M–5M</td><td>Medium: changes infrastructure sizing, not the problem</td><td>Payments MI, Week 0 · Platform owner</td></tr>
+  <tr><td>A2</td><td>Fraud rate ≈ 0.2% of transactions</td><td>0.05%–0.5%</td><td>High: drives label scarcity and alert volume</td><td>Labelled history · Fraud ops manager</td></tr>
+  <tr><td>A3</td><td>Fraud scoring must finish within ~100 ms at the 99th percentile</td><td>50–200 ms</td><td><b>High</b>: a tighter budget rules out some model designs in real time</td><td>Authorisation SLA · Platform owner · <b>D4 latency spike</b></td></tr>
+  <tr><td>A4</td><td>Current rules catch ~50% of fraud, with ~10 false flags per true flag</td><td>30–70%; 5–20 : 1</td><td>High: this is the baseline every target is compared to</td><td>Replay rules on labelled history, Week 0 · Data science</td></tr>
+  <tr><td>A5</td><td>Fraud labels (analyst decisions, chargebacks) are reliable enough to train on</td><td>—</td><td><b>High</b>: noisy labels undermine supervised models</td><td>Label audit sample · Fraud ops manager</td></tr>
+  <tr><td>A6</td><td>Analysts can review ~3,200 alerts/day (40 analysts × 80)</td><td>Bank-specific</td><td>High: sets how many alerts the threshold can produce</td><td>Workforce data · Fraud ops manager</td></tr>
+  <tr><td>A7</td><td>Device and session data are available for online transactions, with consent for fraud use</td><td>—</td><td>Medium: without them, online detection weakens</td><td>DPO and digital channel owner</td></tr>
+  <tr><td>A8</td><td>The authorisation system can call an external scoring service and accept approve, challenge or decline</td><td>—</td><td>High: if not, scoring becomes post-authorisation only</td><td>Platform owner, Week 0</td></tr>
+  <tr><td>A9</td><td>A step-up challenge (e.g. one-time passcode) is available as a middle action</td><td>—</td><td>Medium: without it, more transactions must be declined outright</td><td>Digital channel owner</td></tr>
+  <tr><td>A10</td><td>AI/ML development uses de-identified or synthetic data outside production</td><td>—</td><td>Privacy breach if violated</td><td>DPO approval</td></tr>
+</table>
+
+<table>
+  <caption>Table 7.2 Open questions blocking a confident D2 decision</caption>
+  <tr><th>ID</th><th>Question</th><th>Why it matters</th><th>Owner</th></tr>
+  <tr><td>Q1</td><td>What are today's actual detection rate, false-positive ratio and analyst backlog?</td><td>Replaces A2/A4/A6; sets baselines</td><td>Fraud ops manager · Week 0</td></tr>
+  <tr><td>Q2</td><td>What is the bank's tolerance: how many false flags is it willing to accept per fraud caught?</td><td>Sets the decision threshold, which is a business choice, not a model choice</td><td>Head of Fraud Risk</td></tr>
+  <tr><td>Q3</td><td>If the scoring service is unavailable, should payments be approved under rules only, or held?</td><td>Defines fallback design and availability target</td><td>Head of Fraud Risk + Platform owner</td></tr>
+  <tr><td>Q4</td><td>Which jurisdictions' regulatory rules apply (e.g. authentication, reporting)?</td><td>Defines the mandatory rule set</td><td>Compliance</td></tr>
+  <tr><td>Q5</td><td>How long after a transaction is fraud typically confirmed?</td><td>Sets the retraining cadence and monitoring design</td><td>Fraud ops manager</td></tr>
+</table>
+
+<!-- ================= 8. SUCCESS ================= -->
+<h2 id="success"><span class="num">8</span>Success measures: more fraud value caught at fewer false flags, within latency, with every decision explained</h2>
+<p class="msg">Measures are judged together. A model that raises detection by flagging more genuine customers does not count as success. Baselines come from replaying today's rules on labelled history in Week 0 (A4). Targets are relative and team-proposed for sponsor approval.</p>
+<table>
+  <caption>Table 8.1 Outcome measures</caption>
+  <tr><th>ID</th><th>Measure</th><th>Definition</th><th>Baseline</th><th>Proposed target</th><th>Owner</th></tr>
+  <tr><td>S1</td><td>Fraud detection</td><td>% of fraud transactions and % of fraud value flagged before or at authorisation</td><td>Rules replay (≈50% illustrative)</td><td>+15 pts transaction recall and +20 pts value recall, at no higher false-positive ratio</td><td>Head of Fraud Risk</td></tr>
+  <tr><td>S2</td><td>False-positive ratio</td><td>Genuine transactions flagged ÷ fraud transactions flagged</td><td>Rules replay (≈10:1 illustrative)</td><td>−30% at equal or better recall</td><td>Fraud ops manager</td></tr>
+  <tr><td>S3</td><td>Customer friction</td><td>% of genuine transactions declined or challenged; related complaints per 10K transactions</td><td>Week 0</td><td>−25% declines of genuine transactions; complaints not increasing</td><td>Customer service lead</td></tr>
+  <tr><td>S4</td><td>Scoring latency &amp; availability</td><td>99th-percentile scoring time; scoring-service availability</td><td>n/a (new)</td><td>≤ 100 ms p99 (A3); ≥ 99.95% availability with fallback</td><td>Platform owner</td></tr>
+  <tr><td>S5</td><td>Explainability coverage</td><td>% of flagged transactions with top reasons shown to the analyst in business language</td><td>≈0% (B4)</td><td>100%</td><td>Data science lead</td></tr>
+  <tr><td>S6</td><td>Analyst effectiveness</td><td>Fraud value found per analyst hour; median time-to-decision for high-risk alerts</td><td>Week 0</td><td>+30% value per hour; high-risk decided ≤ 15 min</td><td>Fraud ops manager</td></tr>
+  <tr><td>S7</td><td>Adaptation to new patterns</td><td>Days from a new fraud pattern emerging to a validated rule or model update in production</td><td>Week 0 (rule change history)</td><td>Halve current lead time</td><td>Data science lead + Model risk</td></tr>
+  <tr><td>S8</td><td>Model health</td><td>Drift alerts raised and resolved; % of analyst decisions captured as labels</td><td>≈0% captured (B6)</td><td>≥ 95% decisions captured; drift reviewed weekly</td><td>Data science lead</td></tr>
+</table>
+<table>
+  <caption>Table 8.2 Guardrails: breaching any one is a failure regardless of other gains</caption>
+  <tr><th>ID</th><th>Guardrail</th><th>Threshold</th><th>Monitored by</th></tr>
+  <tr><td>GR1</td><td>Automated permanent account closure or fund seizure without analyst decision</td><td>Zero</td><td>Fraud ops manager</td></tr>
+  <tr><td>GR2</td><td>Fairness: false-positive rate difference across customer groups (proxy test)</td><td>Within agreed tolerance, reviewed per release</td><td>Model risk</td></tr>
+  <tr><td>GR3</td><td>Authorisation outage caused by fraud scoring</td><td>Zero (fallback always available)</td><td>Platform owner</td></tr>
+  <tr><td>GR4</td><td>Raw customer identifiers in model training, logs or AI tools outside approved controls</td><td>Zero</td><td>DPO</td></tr>
+</table>
+
+<!-- ================= 9. KEY DECISIONS ================= -->
+<h2 id="decision"><span class="num">9</span>Key decisions, framed: how rules and ML share the decision, and who sets the threshold</h2>
+<div class="grid g2">
+  <div class="card"><h4>Decisions D2 must make</h4><ul class="tight">
+    <li><b>Combination pattern:</b> rules first then ML, ML first then rules, or a blended score. Mandatory regulatory rules always apply.</li>
+    <li><b>Model portfolio:</b> the brief suggests Random Forest, Isolation Forest and neural networks. D1 treats these as <i>candidates</i>, to be chosen on latency, explainability and performance with few labels.</li>
+    <li><b>Real-time versus second-stage scoring:</b> what must run inside the latency budget and what can run afterwards.</li>
+    <li><b>Fallback</b> when scoring is unavailable (Q3).</li></ul></div>
+  <div class="card"><h4>Principles proposed by D1</h4><ul class="tight">
+    <li><b>Business sets the threshold.</b> The fraud-versus-friction trade-off (Q2) is a decision for the Head of Fraud Risk, not a model default.</li>
+    <li><b>Three actions, not two:</b> approve, step-up challenge, decline or hold. This reduces friction from hard declines.</li>
+    <li><b>Rank alerts by expected loss</b> (risk × amount) within analyst capacity.</li>
+    <li><b>Every flag carries reasons</b> an analyst can verify.</li>
+    <li><b>Humans approve every model release</b>, and analysts make every permanent account action.</li></ul></div>
+</div>
+
+<!-- ================= 10. AI BOUNDARY ================= -->
+<h2 id="ai"><span class="num">10</span>Where AI and ML act, and where people decide</h2>
+<div class="grid g2">
+  <div class="card"><h4>Automated (within approved thresholds)</h4><ul class="tight">
+    <li>Score each transaction and generate reasons</li>
+    <li>Apply approve, challenge or temporary hold per approved thresholds and rules</li>
+    <li>Rank the analyst queue</li>
+    <li>Detect drift and propose retraining</li></ul></div>
+  <div class="card"><h4>Human-owned</h4><ul class="tight">
+    <li>Setting thresholds and rule changes (Head of Fraud Risk, Compliance)</li>
+    <li>Confirming fraud, and any account block, closure or reimbursement (analysts)</li>
+    <li>Approving every model release (Model risk)</li>
+    <li>Customer communication on disputed decisions (Customer service)</li></ul></div>
+</div>
+
+<!-- ================= 11. TRACEABILITY ================= -->
+<h2 id="trace"><span class="num">11</span>Traceability: every step and data requirement in the brief has an owner stage</h2>
+<table>
+  <caption>Table 11.1 Brief element → D1 treatment → next stage</caption>
+  <tr><th>Brief element</th><th>D1 treatment</th><th>Carried to</th></tr>
+  <tr><td>Real-time processing pipeline</td><td>B1, C1, A3, S4</td><td>D2 architecture option; D4 latency spike</td></tr>
+  <tr><td>Multiple ML models (RF, IF, NN)</td><td>Treated as candidates (§9); C6 label scarcity</td><td>D2 model selection; D4 evaluation</td></tr>
+  <tr><td>Rule engine (known patterns, regulation)</td><td>C5, Q4</td><td>D2 combination pattern; D3 rule governance</td></tr>
+  <tr><td>Risk scoring with explainable AI</td><td>B4, C3, S5</td><td>D2 explanation method; D3 analyst view</td></tr>
+  <tr><td>Alert management and prioritisation</td><td>B5, A6, S6</td><td>D3 analyst workflow</td></tr>
+  <tr><td>Monitoring and adaptive learning</td><td>B6, C4, C7, C10, S7, S8</td><td>D3 feedback loop; D5 model governance</td></tr>
+  <tr><td>Data: labelled transactions, profiles, merchant/location, device/session</td><td>C6, A2, A5, A7, C8</td><td>D2 data architecture; D4 dataset</td></tr>
+</table>
+
+<!-- ================= 12. NEXT STEPS ================= -->
+<h2 id="next"><span class="num">12</span>Next steps: replace illustrative numbers with real baselines before options are compared</h2>
+<table>
+  <tr><th>#</th><th>Action</th><th>Owner</th><th>When</th></tr>
+  <tr><td>1</td><td>Approve problem framing, measures and guardrails</td><td>Head of Fraud Risk</td><td>Week 0, day 1</td></tr>
+  <tr><td>2</td><td>Replay current rules on labelled history to set baselines (A2, A4, Q1)</td><td>Data science lead</td><td>Week 0</td></tr>
+  <tr><td>3</td><td>Confirm latency budget and integration path (A3, A8)</td><td>Platform owner</td><td>Week 0</td></tr>
+  <tr><td>4</td><td>Set false-positive tolerance and fallback policy (Q2, Q3)</td><td>Head of Fraud Risk</td><td>Week 0</td></tr>
+  <tr><td>5</td><td>Approve data use and de-identification (A7, A10)</td><td>DPO</td><td>Week 0</td></tr>
+  <tr><td>6</td><td>Compare architecture options</td><td>Architecture lead</td><td>D2</td></tr>
+</table>
+
+<!-- ================= APPENDIX ================= -->
+<h2 id="appx"><span class="num">A</span>Appendix: illustrative planning model and AI-use note</h2>
+<table>
+  <caption>Table A.1 Calculation trail (inputs are assumptions A1, A2, A4, A6)</caption>
+  <tr><th>Figure</th><th>Calculation</th><th>Result</th></tr>
+  <tr><td>Fraud transactions/day</td><td>1,000,000 × 0.2%</td><td>2,000</td></tr>
+  <tr><td>Caught by rules</td><td>2,000 × 50%</td><td>1,000 (1,000 missed)</td></tr>
+  <tr><td>Genuine transactions flagged</td><td>1,000 × 10</td><td>10,000</td></tr>
+  <tr><td>Total flags</td><td>1,000 + 10,000</td><td>11,000</td></tr>
+  <tr><td>Analyst capacity</td><td>40 × 80</td><td>3,200 (29% of flags)</td></tr>
+  <tr><td>Fraud labels in a 100K dataset</td><td>100,000 × 0.2%</td><td>≈ 200</td></tr>
+</table>
+<p><b>How AI was used in D1.</b> An AI assistant (Claude) drafted the structure, the illustrative planning model and first-pass hypotheses from the brief. Because the brief has no figures, every number is marked as an assumption with a range. The brief's suggested ML techniques were deliberately kept as D2 candidates rather than accepted as decisions. Prompts are logged in <code>prompts/prompt_log.md</code>.</p>
+
+<footer>Sample D1 · Real-Time Fraud Detection · v1.0 · AI Friday Team 5 · Training exercise, illustrative figures only · Next: D2 Architecture options &amp; decision</footer>
+</div>
+</body>
+</html>
