@@ -9,7 +9,7 @@ export const routerFuture = { v7_startTransition: true } as const;
 export const router = createBrowserRouter(
   [
     { path: "/login", element: <LoginPage /> },
-    // UI-only Copilot chat; becomes a protected route once the auth layer lands (step 4).
+    // FD Copilot (RAG over the FD knowledge base); becomes a protected route once auth lands (step 4).
     { path: "/chat", element: <ChatPage /> },
     // TEMPORARY: theme showcase until the protected app shell lands (steps 4/6).
     { path: "/", element: <ThemePreview /> },

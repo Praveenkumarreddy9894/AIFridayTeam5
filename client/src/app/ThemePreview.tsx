@@ -1,4 +1,5 @@
-import { Check, TriangleAlert } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Check, Sparkles, TriangleAlert } from "lucide-react";
 import { BentoGrid } from "@/components/BentoGrid";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Tile } from "@/components/Tile";
@@ -32,7 +33,14 @@ export function ThemePreview() {
           <p className="mono-label">Step 2 · theme check</p>
           <h1 className="text-[30px] font-bold leading-[1.15] tracking-[-0.6px]">Glass Bento components</h1>
         </div>
-        <ThemeToggle />
+        <div className="flex items-center gap-2">
+          <Button asChild>
+            <Link to="/chat">
+              <Sparkles aria-hidden /> Open FD Copilot
+            </Link>
+          </Button>
+          <ThemeToggle />
+        </div>
       </header>
 
       <main id="main">

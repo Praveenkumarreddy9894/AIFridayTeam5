@@ -24,6 +24,8 @@ describe("parseConfig", () => {
     expect(cfg.CLIENT_ORIGIN).toBe("http://localhost:5173");
     expect(cfg.HIBP_CHECK).toBe(false);
     expect(cfg.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(cfg.KNOWLEDGE_DIR).toBe("./knowledge");
+    expect(cfg.RAG_RETRIEVER).toBe("auto");
   });
 
   it("fails when secrets are missing", () => {

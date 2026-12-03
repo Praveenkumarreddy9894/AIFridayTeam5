@@ -5,3 +5,6 @@ package-lock.json
 *.db
 client/public/fonts
 docs
+server/knowledge
+deliverables
+prompts

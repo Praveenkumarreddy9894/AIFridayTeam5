@@ -1,59 +1,66 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, ArrowUp, Check, Copy, RotateCw, Sparkles, TriangleAlert } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUp,
+  Check,
+  CircleAlert,
+  Copy,
+  Database,
+  RotateCw,
+  Sparkles,
+  TriangleAlert,
+} from "lucide-react";
 import { toast } from "sonner";
+import { COPILOT_QUESTION_MAX_LENGTH, type CopilotAnswer, type CopilotSource } from "@app/shared";
 import { BrandMark } from "@/components/BrandMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { askCopilot, getCopilotStatus, type CopilotStatus } from "@/copilot/copilotApi";
+import { ApiError, NETWORK_ERROR_STATUS } from "@/lib/apiClient";
 
 /**
- * Copilot chat — UI only (THEME_SPEC §6.4 / §6.5). No network calls: replies are clearly labelled
- * placeholder content generated locally. The real AI endpoint replaces `buildSampleReply` in step 7.
+ * FD Copilot chat (THEME_SPEC §6.4 / §6.5). Questions go to POST /api/copilot/ask, which retrieves
+ * passages from the Fixed-Deposit knowledge base (RAG) and has Claude answer only from them.
+ * Every answer shows its reasoning steps, cited sources, and Approve / Escalate.
  */
-
-const MESSAGE_MAX_LENGTH = 2000;
-const SAMPLE_REPLY_DELAY_MS = 600;
 
 type Decision = "approved" | "escalated";
 
-type SampleReply = {
-  steps: string[];
-  answer: string;
-  sources: string[];
-  decision?: Decision;
-};
+type Reply = CopilotAnswer & { decision?: Decision };
 
 type ChatMessage =
   | { id: number; role: "user"; text: string; time: Date }
-  | { id: number; role: "ai"; text: string; time: Date; prompt?: string; reply?: SampleReply }
+  | { id: number; role: "ai"; text: string; time: Date; prompt?: string; reply?: Reply; error?: boolean }
   | { id: number; role: "system"; text: string; time: Date };
 
+type AiMessageType = Extract<ChatMessage, { role: "ai" }>;
+
 const SUGGESTED_PROMPTS = [
-  "Why was my last payment flagged?",
-  "Summarise my spending this month",
-  "Am I eligible for a credit limit increase?",
+  "What happens if a customer gives no maturity instruction?",
+  "What is the penalty for premature withdrawal?",
+  "What documents are needed to close an FD for a deceased depositor?",
 ];
 
 const GREETING =
-  "Hi, I'm Copilot. Ask me about your accounts, payments or alerts. I'll show my reasoning and sources, and I never act without your approval.";
-
-function buildSampleReply(): SampleReply {
-  return {
-    steps: [
-      "Read your question and identify what you're asking",
-      "Look up the relevant [SAMPLE] records",
-      "Draft a plain-language explanation for your review",
-    ],
-    answer:
-      "[SAMPLE ANSWER] This is placeholder text so you can see how an answer will look. No AI is connected yet, and no real account data was used.",
-    sources: ["Sample source", "Sample policy"],
-  };
-}
+  "Hi, I'm the FD Copilot. Ask me about fixed-deposit maturity, renewal, premature withdrawal or historical rates. " +
+  "I answer only from the bank's FD knowledge base, cite every source, and never act without your approval.";
 
 const timeFormat = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+/** Plain-language error text for a failed ask. Server messages are already safe to show. */
+function describeAskError(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === NETWORK_ERROR_STATUS)
+      return "I couldn't reach the server. Check your connection and retry.";
+    if (err.serverMessage) return err.serverMessage;
+    if (err.status === 503) return "The knowledge base isn't ready yet. Please retry in a few seconds.";
+  }
+  return "Something went wrong while answering. Please retry.";
+}
 
 export function ChatPage() {
   const nextId = useRef(1);
@@ -64,12 +71,34 @@ export function ChatPage() {
   ]);
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(false);
+  const [status, setStatus] = useState<CopilotStatus | "offline" | undefined>(undefined);
 
   const threadRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const replyTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const inflight = useRef<AbortController | null>(null);
 
-  useEffect(() => () => clearTimeout(replyTimer.current), []);
+  // Cancel any in-flight request when leaving the page.
+  useEffect(() => () => inflight.current?.abort(), []);
+
+  // Knowledge-base status badge; polls while the server is still indexing.
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = async () => {
+      try {
+        const s = await getCopilotStatus(controller.signal);
+        setStatus(s);
+        if (s.state === "indexing") timer = setTimeout(() => void load(), 3000);
+      } catch {
+        if (!controller.signal.aborted) setStatus("offline");
+      }
+    };
+    void load();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, []);
 
   // Auto-scroll to the newest message (§6.4 Message Scroller).
   useEffect(() => {
@@ -77,23 +106,36 @@ export function ChatPage() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages, typing]);
 
-  function queueReply(prompt: string) {
+  const ask = useCallback(async (prompt: string) => {
+    const controller = new AbortController();
+    inflight.current = controller;
     setTyping(true);
-    replyTimer.current = setTimeout(() => {
-      setTyping(false);
+    try {
+      const answer = await askCopilot(prompt, controller.signal);
       setMessages((prev) => [
         ...prev,
-        { id: makeId(), role: "ai", text: "", time: new Date(), prompt, reply: buildSampleReply() },
+        { id: makeId(), role: "ai", text: "", time: new Date(), prompt, reply: answer },
       ]);
-    }, SAMPLE_REPLY_DELAY_MS);
-  }
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      setMessages((prev) => [
+        ...prev,
+        { id: makeId(), role: "ai", text: describeAskError(err), time: new Date(), prompt, error: true },
+      ]);
+    } finally {
+      if (inflight.current === controller) {
+        inflight.current = null;
+        setTyping(false);
+      }
+    }
+  }, []);
 
   function send(text: string) {
     const prompt = text.trim();
     if (!prompt || typing) return;
     setMessages((prev) => [...prev, { id: makeId(), role: "user", text: prompt, time: new Date() }]);
     setDraft("");
-    queueReply(prompt);
+    void ask(prompt);
     inputRef.current?.focus();
   }
 
@@ -113,13 +155,13 @@ export function ChatPage() {
         time: new Date(),
         text:
           decision === "approved"
-            ? "You approved this suggestion. (UI preview: nothing was executed.)"
-            : "You escalated this to a human reviewer. (UI preview: nothing was sent.)",
+            ? "You approved this answer. (Demo: nothing was executed.)"
+            : "You escalated this answer to a human reviewer. (Demo: no ticket was created.)",
       },
     ]);
   }
 
-  async function copy(m: Extract<ChatMessage, { role: "ai" }>) {
+  async function copy(m: AiMessageType) {
     const text = m.reply ? m.reply.answer : m.text;
     try {
       await navigator.clipboard.writeText(text);
@@ -158,9 +200,9 @@ export function ChatPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 id="chat-title" className="flex items-center gap-2 text-xl font-bold tracking-[-0.5px]">
-            <Sparkles className="size-5 text-acc-ink" aria-hidden /> Copilot
+            <Sparkles className="size-5 text-acc-ink" aria-hidden /> FD Copilot
           </h1>
-          <Badge variant="outline">UI preview · sample replies</Badge>
+          <StatusBadge status={status} />
         </div>
 
         <ol
@@ -186,7 +228,7 @@ export function ChatPage() {
                   message={m}
                   disabled={typing}
                   onCopy={() => void copy(m)}
-                  onRetry={m.prompt ? () => queueReply(m.prompt ?? "") : undefined}
+                  onRetry={m.prompt ? () => void ask(m.prompt ?? "") : undefined}
                   onDecide={(d) => decide(m.id, d)}
                 />
               )}
@@ -199,7 +241,7 @@ export function ChatPage() {
                 <AiAvatar />
                 <span
                   role="status"
-                  aria-label="Copilot is typing"
+                  aria-label="Copilot is searching the knowledge base"
                   className="flex gap-1 rounded-[16px_16px_16px_4px] border border-edge bg-raise px-3.5 py-3"
                 >
                   {[0, 150, 300].map((delay) => (
@@ -215,14 +257,18 @@ export function ChatPage() {
           )}
         </ol>
 
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Suggested prompts">
+        <div
+          className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:flex-wrap md:overflow-visible"
+          role="group"
+          aria-label="Suggested questions"
+        >
           {SUGGESTED_PROMPTS.map((p) => (
             <button
               key={p}
               type="button"
               disabled={typing}
               onClick={() => send(p)}
-              className="rounded-full border border-line2 bg-raise px-3 py-1.5 text-xs text-ink2 transition-colors hover:text-foreground disabled:opacity-50"
+              className="shrink-0 whitespace-nowrap rounded-full border border-line2 bg-raise px-3 py-1.5 text-xs text-ink2 md:whitespace-normal transition-colors hover:text-foreground disabled:opacity-50"
             >
               {p}
             </button>
@@ -238,8 +284,8 @@ export function ChatPage() {
             ref={inputRef}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            maxLength={MESSAGE_MAX_LENGTH}
-            placeholder="Ask Copilot about your accounts…"
+            maxLength={COPILOT_QUESTION_MAX_LENGTH}
+            placeholder="Ask about FD maturity, renewal, withdrawal or rates…"
             autoComplete="off"
             className="h-11 flex-1"
           />
@@ -248,10 +294,43 @@ export function ChatPage() {
           </Button>
         </form>
         <p className="text-center text-xs text-muted-foreground">
-          Copilot only suggests. Nothing happens to your account without your approval.
+          Answers come only from the FD knowledge base (synthetic sample data). Verify before acting; nothing
+          happens without your approval.
         </p>
       </main>
     </div>
+  );
+}
+
+function StatusBadge({ status }: { status: CopilotStatus | "offline" | undefined }) {
+  if (status === undefined) return <Badge variant="outline">Connecting…</Badge>;
+  if (status === "offline" || status.state === "error") {
+    return (
+      <Badge variant="danger">
+        <CircleAlert aria-hidden /> Knowledge base unavailable
+      </Badge>
+    );
+  }
+  if (status.state === "indexing") {
+    return (
+      <Badge variant="warning">
+        <Database aria-hidden /> Indexing knowledge base…
+      </Badge>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      <Badge variant="secondary">
+        <Database aria-hidden /> {status.passages} passages
+      </Badge>
+      {status.llm ? (
+        <Badge variant="ai">AI answers</Badge>
+      ) : (
+        <Badge variant="warning" title="No LLM key on the server: answers show the matching passages">
+          Retrieval only
+        </Badge>
+      )}
+    </span>
   );
 }
 
@@ -291,8 +370,29 @@ function UserBubble({ text, time }: { text: string; time: Date }) {
   );
 }
 
+function SourceList({ sources }: { sources: CopilotSource[] }) {
+  if (!sources.length) return null;
+  return (
+    <ul className="flex flex-col gap-1.5" aria-label="Sources">
+      {sources.map((s) => (
+        <li key={s.ref}>
+          <details className="group rounded-[6px] border border-line2 px-2 py-1">
+            <summary className="cursor-pointer list-inside font-mono text-[11px] text-muted-foreground">
+              [{s.ref}] {s.source}
+              <span className="sr-only">, relevance</span> · {s.score.toFixed(2)}
+            </summary>
+            <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-normal text-ink2">
+              {s.excerpt}
+            </p>
+          </details>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 type AiMessageProps = {
-  message: Extract<ChatMessage, { role: "ai" }>;
+  message: AiMessageType;
   disabled: boolean;
   onCopy: () => void;
   onRetry?: () => void;
@@ -309,7 +409,14 @@ function AiMessage({ message, disabled, onCopy, onRetry, onDecide }: AiMessagePr
 
         <div className="rounded-[16px_16px_16px_4px] border border-edge bg-raise px-3.5 py-3 text-sm leading-normal">
           {!reply ? (
-            <p>{message.text}</p>
+            message.error ? (
+              <p role="alert" className="flex items-start gap-2">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn-ink" aria-hidden />
+                {message.text}
+              </p>
+            ) : (
+              <p>{message.text}</p>
+            )
           ) : (
             <div className="flex flex-col gap-3">
               <p className="mono-label">Reasoning · {reply.steps.length} steps</p>
@@ -324,17 +431,13 @@ function AiMessage({ message, disabled, onCopy, onRetry, onDecide }: AiMessagePr
                 ))}
               </ol>
               <Separator />
-              <p>{reply.answer}</p>
-              <ul className="flex flex-wrap gap-1.5" aria-label="Sources">
-                {reply.sources.map((s, i) => (
-                  <li
-                    key={s}
-                    className="rounded-[6px] border border-line2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground"
-                  >
-                    [{i + 1}] {s}
-                  </li>
-                ))}
-              </ul>
+              <p className="whitespace-pre-wrap break-words">{reply.answer}</p>
+              {reply.mode === "retrieval-only" && (
+                <p className="text-xs text-muted-foreground">
+                  Retrieval-only mode: add an LLM key on the server for written answers.
+                </p>
+              )}
+              <SourceList sources={reply.sources} />
               {reply.decision ? (
                 <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
                   {reply.decision === "approved" ? (
@@ -362,9 +465,11 @@ function AiMessage({ message, disabled, onCopy, onRetry, onDecide }: AiMessagePr
         </div>
 
         <div className="flex gap-1">
-          <Button size="sm" variant="ghost" onClick={onCopy}>
-            <Copy aria-hidden /> Copy
-          </Button>
+          {!message.error && (
+            <Button size="sm" variant="ghost" onClick={onCopy}>
+              <Copy aria-hidden /> Copy
+            </Button>
+          )}
           {onRetry && (
             <Button size="sm" variant="ghost" onClick={onRetry} disabled={disabled}>
               <RotateCw aria-hidden /> Retry

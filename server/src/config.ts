@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { z } from "zod";
 import { PASSWORD_MIN_LENGTH } from "@app/shared";
+import { ragEnvShape } from "./rag/config";
 
 const WEAK_SECRET = /change.?me|secret|password|example|placeholder|^(.)\1+$/i;
 
@@ -37,8 +38,8 @@ const envSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((v) => v === "true"),
-    ANTHROPIC_API_KEY: optionalString,
-    ANTHROPIC_MODEL: z.string().min(1).default("claude-sonnet-5-5"),
+    // FD knowledge-base Copilot: LLM, vector store, knowledge folder (see rag/config.ts).
+    ...ragEnvShape,
     DEMO_USER_PASSWORD: demoPassword,
     DEMO_ADMIN_PASSWORD: demoPassword,
   })

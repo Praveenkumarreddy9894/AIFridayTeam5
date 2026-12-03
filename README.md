@@ -1,24 +1,71 @@
-# AI Friday · Team 5 — secure BFSI app shell
+# AI Friday · Team 5: FD Copilot (secure BFSI app shell + RAG)
 
-Vite + React 18 + TypeScript client · Express + SQLite API · Glass Bento theme (`docs/THEME_SPEC.md`).
+A Vite + React 18 + TypeScript client and an Express API, styled with Glass Bento (`docs/THEME_SPEC.md`).
+The **Copilot chat** (`/chat`) is the FD Maturity Assistant: a Retrieval-Augmented Generation (RAG)
+assistant that answers bank staff's fixed-deposit questions only from the documents in `server/knowledge/`.
+Every answer shows its reasoning steps, cited sources and Approve / Escalate.
 
-> Work in progress — the full README (env vars, demo users, security notes) lands in step 8.
+> All documents in `server/knowledge/` are **synthetic sample data**. Do not add real customer data.
 
 ## Run it
 
 ```bash
 npm install
-cp server/.env.example server/.env   # then fill in the two JWT secrets (see comments in the file)
+cp server/.env.example server/.env   # fill in the two JWT secrets; optionally an LLM key (see below)
 npm run dev                          # client http://localhost:5173  ·  API http://localhost:4000
 ```
+
+Open http://localhost:5173/chat (or click **Open FD Copilot** on the home page).
+
+On first start the API downloads a ~25 MB embedding model from huggingface.co and indexes the knowledge base
+in memory (a few seconds). The chat shows "Indexing knowledge base…" until it is ready.
+
+### LLM options (`server/.env`)
+
+| Setting                        | Result                                                                                       |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| `LLM_BASE_URL` + `LLM_API_KEY` | Internal GenAI lab gateway (Anthropic-compatible), model `LLM_MODEL`                         |
+| `ANTHROPIC_API_KEY`            | Anthropic API directly, model `ANTHROPIC_MODEL`                                              |
+| neither                        | **Retrieval only**: the Copilot shows the best-matching passages instead of a written answer |
+
+If the embedding model can't be downloaded (offline / blocked network), the server falls back to keyword (BM25)
+search automatically, so the app keeps working. Set `RAG_RETRIEVER=vector` to make that a hard error instead.
+
+## How the RAG flow works
+
+```
+INDEXING (at API start, or `npm run ingest` for Pinecone)
+  server/knowledge/*.{md,txt,pdf} -> chunks (800 chars, 150 overlap; rate-table PDFs one row per chunk)
+    -> embeddings (all-MiniLM-L6-v2, 384-d) -> in-memory store or Pinecone
+
+QUERYING (POST /api/copilot/ask { question })
+  1. embed the question (or keyword-score it)
+  2. take the RAG_TOP_K closest passages
+  3. Claude answers only from those passages with [n] citations
+  -> { answer, steps, sources: [{ ref, source, score, excerpt }], mode, retriever }
+```
+
+| Endpoint                   | Purpose                                                                 |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `POST /api/copilot/ask`    | Grounded answer (400 bad input, 503 + `Retry-After` while indexing)     |
+| `GET /api/copilot/status`  | `indexing` / `ready` (passages, retriever, LLM) / `error`               |
+| `POST /api/copilot/search` | Retrieval only, no LLM: for debugging search. Not exposed in production |
+
+**Adding knowledge:** drop `.md`, `.txt` or `.pdf` files into `server/knowledge/`, then restart the API
+(or, with Pinecone, run `npm run ingest -w server`). Scanned PDFs need OCR first. More detail: `docs/FD_RAG.md`.
 
 ## Layout
 
 ```
-client/   Vite + React app (proxies /api → :4000)
-server/   Express API; src/config.ts validates env and fails fast
-shared/   Zod schemas + policy constants shared by client and server
-docs/     THEME_SPEC.md
+client/            Vite + React app (proxies /api -> :4000); Copilot UI in src/pages/Chat.tsx
+server/            Express API
+  src/rag/         chunking, PDF rate tables, embeddings, vector store, keyword index, LLM, service
+  src/routes/      /api/copilot router
+  knowledge/       FD knowledge base (synthetic)
+shared/            Zod schemas + constants shared by client and server (auth, copilot)
+docs/              THEME_SPEC.md, FD_RAG.md
+deliverables/      D1 problem & success snapshot
+prompts/           Prompt log
 ```
 
 ## Scripts (root)
@@ -28,4 +75,10 @@ docs/     THEME_SPEC.md
 | `npm run dev`                        | API + client together                             |
 | `npm test`                           | server + client tests                             |
 | `npm run lint` / `npm run typecheck` | ESLint (zero warnings) / `tsc` in every workspace |
-| `npm run build`                      | production builds                                 |
+| `npm run build` / `npm start`        | production builds / run the built API             |
+| `npm run ingest -w server`           | upload knowledge-base embeddings to Pinecone      |
+
+## Status
+
+Merged from `feature/front-end` (UI shell) and `feature/fd-rag-app` (RAG backend). The sign-in page is UI only:
+the auth API (`/api/auth/*`) is not built yet, and `/chat` is not yet behind login.

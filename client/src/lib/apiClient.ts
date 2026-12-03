@@ -8,6 +8,8 @@ export class ApiError extends Error {
     readonly status: number,
     /** Seconds from the Retry-After header (lockout / rate limit), when the server sends one. */
     readonly retryAfterSeconds?: number,
+    /** Safe, user-facing message from the server's `{ error }` body, when it sends one. */
+    readonly serverMessage?: string,
   ) {
     super(`Request failed with status ${status}`);
     this.name = "ApiError";
@@ -27,6 +29,17 @@ function parseRetryAfter(header: string | null): number | undefined {
   if (!header) return undefined;
   const seconds = Number(header);
   return Number.isFinite(seconds) && seconds >= 0 ? Math.ceil(seconds) : undefined;
+}
+
+async function readErrorMessage(res: Response): Promise<string | undefined> {
+  try {
+    const body: unknown = await res.json();
+    if (body && typeof body === "object" && "error" in body && typeof body.error === "string")
+      return body.error;
+  } catch {
+    // Not JSON: no message.
+  }
+  return undefined;
 }
 
 export async function apiRequest(
@@ -51,7 +64,13 @@ export async function apiRequest(
     throw new ApiError(NETWORK_ERROR_STATUS);
   }
 
-  if (!res.ok) throw new ApiError(res.status, parseRetryAfter(res.headers.get("Retry-After")));
+  if (!res.ok) {
+    throw new ApiError(
+      res.status,
+      parseRetryAfter(res.headers.get("Retry-After")),
+      await readErrorMessage(res),
+    );
+  }
   if (res.status === 204) return undefined;
   return res.json();
 }

@@ -1,3 +1,8 @@
+> **Merged into the main app.** This is the original README of `feature/fd-rag-app`, kept for reference.
+> The code now lives in `server/src/rag/` (TypeScript), the documents in `server/knowledge/`, settings in
+> `server/.env`, and the UI is the Copilot chat at `/chat`. Commands: `npm run dev`, `npm run ingest -w server`.
+> Endpoints moved to `/api/copilot/ask` and `/api/copilot/search`. See the root README.
+
 # FD Maturity Assistant: sample RAG app (Node.js)
 
 This is a minimal Retrieval-Augmented Generation demo for Case A (Fixed-Deposit maturity servicing).
