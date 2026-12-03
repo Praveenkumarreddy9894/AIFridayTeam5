@@ -1,0 +1,308 @@
+/* Glass Bento theme — docs/THEME_SPEC.md §2. Only tokens defined here may be used in components. */
+@import "tailwindcss";
+@import "tw-animate-css";
+@custom-variant dark (&:is(.dark *));
+
+/* ── §2.4 Fonts: self-hosted (CSP font-src 'self', works offline) ── */
+@font-face {
+  font-family: "Poppins";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Poppins";
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin-500-normal.woff2") format("woff2");
+}
+
+/* ── §2.3 shadcn mapping + §2.1 raw tokens ── */
+:root {
+  /* LIGHT */
+  --font-poppins: "Poppins";
+  --font-geist-mono: "Geist Mono";
+
+  --background: #eef1f3;
+  --foreground: #18181b;
+  --card: rgba(255, 255, 255, 0.55);
+  --card-foreground: #18181b;
+  --popover: rgba(255, 255, 255, 0.72);
+  --popover-foreground: #18181b;
+  --primary: #e50914;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.65);
+  --secondary-foreground: #18181b;
+  --muted: rgba(255, 255, 255, 0.45);
+  --muted-foreground: #4b4b55;
+  --accent: rgba(229, 9, 20, 0.1);
+  --accent-foreground: #c40812;
+  --destructive: #dc2626;
+  --border: rgba(24, 24, 27, 0.14);
+  --input: rgba(24, 24, 27, 0.14);
+  --ring: #e50914;
+  --chart-1: #e50914;
+  --chart-2: #d97706;
+  --chart-3: #15803d;
+  --chart-4: #3f3f46;
+  --chart-5: #c40812;
+  --sidebar: rgba(255, 255, 255, 0.55);
+  --sidebar-foreground: #18181b;
+  --sidebar-primary: #e50914;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 255, 255, 0.65);
+  --sidebar-accent-foreground: #18181b;
+  --sidebar-border: rgba(255, 255, 255, 0.85);
+  --sidebar-ring: #e50914;
+  --radius: 0.75rem;
+
+  /* §2.1 raw tokens not covered by the shadcn names */
+  --ink2: #3f3f46;
+  --line: rgba(24, 24, 27, 0.08);
+  --line2: rgba(24, 24, 27, 0.14);
+  --raise: rgba(255, 255, 255, 0.65);
+  --sunk: rgba(255, 255, 255, 0.45);
+  --edge: rgba(255, 255, 255, 0.85);
+  --hl: rgba(255, 255, 255, 0.9);
+  --sh: rgba(15, 23, 42, 0.1);
+  --acc-soft: rgba(229, 9, 20, 0.1);
+  --acc-ink: #c40812;
+  --ok-soft: rgba(22, 163, 74, 0.12);
+  --ok-ink: #15803d;
+  --warn-soft: rgba(217, 119, 6, 0.14);
+  --warn-ink: #92400e;
+  --crit: #dc2626;
+  --crit-soft: rgba(220, 38, 38, 0.1);
+  --crit-ink: #b91c1c;
+  --crit-line: rgba(220, 38, 38, 0.35);
+
+  /* §2.2 */
+  --glow:
+    radial-gradient(600px 420px at 8% 6%, rgba(229, 9, 20, 0.16), transparent 70%),
+    radial-gradient(520px 420px at 92% 22%, rgba(245, 158, 11, 0.16), transparent 70%),
+    radial-gradient(640px 480px at 30% 55%, rgba(229, 9, 20, 0.08), transparent 70%),
+    radial-gradient(560px 460px at 85% 80%, rgba(244, 63, 94, 0.1), transparent 70%);
+}
+
+.dark {
+  /* DARK (default) */
+  --background: #08090b;
+  --foreground: #f4f4f5;
+  --card: rgba(28, 28, 34, 0.52);
+  --card-foreground: #f4f4f5;
+  --popover: rgba(28, 28, 34, 0.78);
+  --popover-foreground: #f4f4f5;
+  --primary: #e50914;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.07);
+  --secondary-foreground: #f4f4f5;
+  --muted: rgba(0, 0, 0, 0.28);
+  --muted-foreground: #a8a8b3;
+  --accent: rgba(229, 9, 20, 0.18);
+  --accent-foreground: #ff4d57;
+  --destructive: #f87171;
+  --border: rgba(255, 255, 255, 0.14);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #e50914;
+  --chart-1: #e50914;
+  --chart-2: #fcd34d;
+  --chart-3: #86efac;
+  --chart-4: #a8a8b3;
+  --chart-5: #ff4d57;
+  --sidebar: rgba(28, 28, 34, 0.52);
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-primary: #e50914;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 255, 255, 0.07);
+  --sidebar-accent-foreground: #f4f4f5;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #e50914;
+
+  --ink2: #d4d4d8;
+  --line: rgba(255, 255, 255, 0.08);
+  --line2: rgba(255, 255, 255, 0.14);
+  --raise: rgba(255, 255, 255, 0.07);
+  --sunk: rgba(0, 0, 0, 0.28);
+  --edge: rgba(255, 255, 255, 0.12);
+  --hl: rgba(255, 255, 255, 0.1);
+  --sh: rgba(0, 0, 0, 0.45);
+  --acc-soft: rgba(229, 9, 20, 0.18);
+  --acc-ink: #ff4d57;
+  --ok-soft: rgba(74, 222, 128, 0.14);
+  --ok-ink: #86efac;
+  --warn-soft: rgba(251, 191, 36, 0.16);
+  --warn-ink: #fcd34d;
+  --crit: #f87171;
+  --crit-soft: rgba(248, 113, 113, 0.16);
+  --crit-ink: #fca5a5;
+  --crit-line: rgba(248, 113, 113, 0.45);
+
+  --glow:
+    radial-gradient(600px 420px at 8% 6%, rgba(229, 9, 20, 0.22), transparent 70%),
+    radial-gradient(520px 420px at 92% 22%, rgba(251, 191, 36, 0.12), transparent 70%),
+    radial-gradient(640px 480px at 30% 55%, rgba(229, 9, 20, 0.1), transparent 70%),
+    radial-gradient(560px 460px at 85% 80%, rgba(248, 113, 113, 0.1), transparent 70%);
+}
+
+@theme {
+  --breakpoint-wide: 75rem; /* 1200px — bento goes 4 columns (§5) */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ink2: var(--ink2);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-raise: var(--raise);
+  --color-sunk: var(--sunk);
+  --color-edge: var(--edge);
+  --color-acc-soft: var(--acc-soft);
+  --color-acc-ink: var(--acc-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-soft: var(--warn-soft);
+  --color-warn-ink: var(--warn-ink);
+  --color-crit: var(--crit);
+  --color-crit-soft: var(--crit-soft);
+  --color-crit-ink: var(--crit-ink);
+  --color-crit-line: var(--crit-line);
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: dark;
+  }
+  html:not(.dark) {
+    color-scheme: light;
+  }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    background-color: var(--background);
+    background-image: var(--glow);
+    background-attachment: fixed;
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* §4 focus-visible: buttons/links get the outline; inputs override with border + halo */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* §3 glass recipe */
+  .glass {
+    background: var(--card);
+    border: 1px solid var(--edge);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    box-shadow:
+      inset 0 1px 0 var(--hl),
+      0 10px 30px var(--sh);
+  }
+  .glass-sm {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 1px 0 var(--hl);
+  }
+  .glass-pop {
+    background: var(--popover);
+    border: 1px solid var(--line2);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow:
+      inset 0 1px 0 var(--hl),
+      0 12px 32px rgba(0, 0, 0, 0.18);
+  }
+  /* §2.5 scrim behind modal overlays */
+  .scrim {
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  /* §2.4 mono label */
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+}
