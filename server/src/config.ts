@@ -40,8 +40,8 @@ const envSchema = z
       .transform((v) => v === "true"),
     // FD knowledge-base Copilot: LLM, vector store, knowledge folder (see rag/config.ts).
     ...ragEnvShape,
-    DEMO_USER_PASSWORD: demoPassword,
-    DEMO_ADMIN_PASSWORD: demoPassword,
+    DEMO_CUSTOMER_PASSWORD: demoPassword,
+    DEMO_BANKER_PASSWORD: demoPassword,
   })
   .superRefine((env, ctx) => {
     if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {

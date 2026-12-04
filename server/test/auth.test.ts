@@ -36,9 +36,14 @@ describe("POST /api/auth/login", () => {
   it("signs in by username or email and sets an HttpOnly, SameSite=Strict session cookie", async () => {
     const api = await startApi();
     for (const identifier of ["demo", "DEMO@example.com"]) {
-      const res = await api.login({ identifier, password: TEST_PASSWORD, remember: false });
+      const res = await api.login({
+        portal: "customer",
+        identifier,
+        password: TEST_PASSWORD,
+        remember: false,
+      });
       expect(res.status).toBe(200);
-      expect(authUserSchema.parse(await res.json())).toMatchObject({ name: "Demo User", role: "user" });
+      expect(authUserSchema.parse(await res.json())).toMatchObject({ name: "Demo User", role: "customer" });
       const setCookie = res.headers.get("set-cookie") ?? "";
       expect(setCookie).toMatch(/^session=/);
       expect(setCookie).toMatch(/HttpOnly/i);
@@ -50,15 +55,52 @@ describe("POST /api/auth/login", () => {
 
   it("makes the cookie persistent only when remember is ticked", async () => {
     const api = await startApi();
-    const res = await api.login({ identifier: "demo", password: TEST_PASSWORD, remember: true });
+    const res = await api.login({
+      portal: "customer",
+      identifier: "demo",
+      password: TEST_PASSWORD,
+      remember: true,
+    });
     expect(res.headers.get("set-cookie")).toMatch(/Max-Age=604800/);
   });
 
   it("gives the same 401 for a wrong password and an unknown user, with no cookie", async () => {
     const api = await startApi();
-    const wrong = await api.login({ identifier: "demo", password: "not-the-password", remember: false });
-    const unknown = await api.login({ identifier: "nobody", password: TEST_PASSWORD, remember: false });
+    const wrong = await api.login({
+      portal: "customer",
+      identifier: "demo",
+      password: "not-the-password",
+      remember: false,
+    });
+    const unknown = await api.login({
+      portal: "customer",
+      identifier: "nobody",
+      password: TEST_PASSWORD,
+      remember: false,
+    });
     for (const res of [wrong, unknown]) {
+      expect(res.status).toBe(401);
+      expect(await res.json()).toEqual({ error: "Incorrect username or password." });
+      expect(res.headers.get("set-cookie")).toBeNull();
+    }
+  });
+
+  it("signs a banker in on the Banker tab only, failing the wrong tab like a wrong password", async () => {
+    const api = await startApi();
+    const ok = await api.login({
+      portal: "banker",
+      identifier: "staff",
+      password: TEST_PASSWORD,
+      remember: false,
+    });
+    expect(ok.status).toBe(200);
+    expect(authUserSchema.parse(await ok.json()).role).toBe("banker");
+
+    const wrongTab = [
+      await api.login({ portal: "customer", identifier: "staff", password: TEST_PASSWORD, remember: false }),
+      await api.login({ portal: "banker", identifier: "demo", password: TEST_PASSWORD, remember: false }),
+    ];
+    for (const res of wrongTab) {
       expect(res.status).toBe(401);
       expect(await res.json()).toEqual({ error: "Incorrect username or password." });
       expect(res.headers.get("set-cookie")).toBeNull();
@@ -67,9 +109,15 @@ describe("POST /api/auth/login", () => {
 
   it("rejects invalid bodies and foreign origins", async () => {
     const api = await startApi();
-    expect((await api.login({ identifier: "", password: "", remember: false })).status).toBe(400);
+    expect(
+      (await api.login({ portal: "customer", identifier: "", password: "", remember: false })).status,
+    ).toBe(400);
+    expect(
+      (await api.login({ portal: "admin", identifier: "demo", password: TEST_PASSWORD, remember: false }))
+        .status,
+    ).toBe(400);
     const foreign = await api.login(
-      { identifier: "demo", password: TEST_PASSWORD, remember: false },
+      { portal: "customer", identifier: "demo", password: TEST_PASSWORD, remember: false },
       "https://evil.example",
     );
     expect(foreign.status).toBe(403);
@@ -78,9 +126,19 @@ describe("POST /api/auth/login", () => {
   it(`pauses sign-in after ${MAX_FAILED_LOGINS} failures, even with the right password`, async () => {
     const api = await startApi();
     for (let i = 0; i < MAX_FAILED_LOGINS; i++) {
-      await api.login({ identifier: "demo", password: "wrong-password", remember: false });
+      await api.login({
+        portal: "customer",
+        identifier: "demo",
+        password: "wrong-password",
+        remember: false,
+      });
     }
-    const res = await api.login({ identifier: "demo", password: TEST_PASSWORD, remember: false });
+    const res = await api.login({
+      portal: "customer",
+      identifier: "demo",
+      password: TEST_PASSWORD,
+      remember: false,
+    });
     expect(res.status).toBe(429);
     expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
   });
@@ -89,7 +147,12 @@ describe("POST /api/auth/login", () => {
 describe("GET /api/auth/me", () => {
   it("returns the signed-in user for a valid session and 401 otherwise", async () => {
     const api = await startApi();
-    const res = await api.login({ identifier: "demo", password: TEST_PASSWORD, remember: false });
+    const res = await api.login({
+      portal: "customer",
+      identifier: "demo",
+      password: TEST_PASSWORD,
+      remember: false,
+    });
     const cookie = sessionCookie(res);
 
     const ok = await api.me(cookie);

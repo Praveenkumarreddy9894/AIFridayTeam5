@@ -1,4 +1,5 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
+import { requireUser } from "./auth/requireUser";
 import type { RagService } from "./rag/service";
 import { authRouter, type AuthDeps } from "./routes/auth";
 import { copilotRouter } from "./routes/copilot";
@@ -26,7 +27,7 @@ export function createApp({ rag, auth, exposeSearch = false, log = () => {} }: A
   });
 
   app.use("/api/auth", authRouter(auth));
-  app.use("/api/copilot", copilotRouter(rag, { exposeSearch }));
+  app.use("/api/copilot", requireUser(auth), copilotRouter(rag, { exposeSearch }));
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ error: "Not found" });

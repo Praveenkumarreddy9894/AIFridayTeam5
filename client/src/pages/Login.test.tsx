@@ -1,24 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { routerFuture } from "@/app/router";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import { LoginPage } from "@/pages/Login";
+import { jsonResponse, renderRoutes } from "@/test/render";
 
-const USER = { id: "u_1", name: "[Sample User]", email: "user@example.test", role: "user" };
+const CUSTOMER = { id: "u_1", name: "[Sample Customer]", email: "user@example.test", role: "customer" };
+const BANKER = { id: "u_2", name: "[Sample Banker]", email: "staff@example.test", role: "banker" };
 
 /** Network-level stub: exercises the real authApi + apiClient (response parsing, Retry-After, schema check). */
 const fetchMock = vi.fn<typeof fetch>();
 
 function respondWith(status: number, body?: unknown, headers: Record<string, string> = {}) {
   fetchMock.mockImplementation(async () =>
-    body === undefined
-      ? new Response(null, { status, headers })
-      : new Response(JSON.stringify(body), {
-          status,
-          headers: { "Content-Type": "application/json", ...headers },
-        }),
+    body === undefined ? new Response(null, { status, headers }) : jsonResponse(body, { status, headers }),
   );
 }
 
@@ -29,25 +23,23 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 function renderLogin(url = "/login") {
-  const router = createMemoryRouter(
+  return renderRoutes(
     [
       { path: "/login", element: <LoginPage /> },
       { path: "/", element: <p>Home page</p> },
       { path: "/profile", element: <p>Profile page</p> },
+      { path: "/forgot-password", element: <p>Forgot page</p> },
+      { path: "/register", element: <p>Register page</p> },
+      { path: "/help", element: <p>Help page</p> },
     ],
-    { initialEntries: [url] },
-  );
-  render(
-    <ThemeProvider>
-      <RouterProvider router={router} future={routerFuture} />
-    </ThemeProvider>,
-  );
-  return router;
+    url,
+  ).router;
 }
 
-const usernameInput = () => screen.getByLabelText(/^Username/);
-const passwordInput = () => screen.getByLabelText(/^Password/);
-const submit = () => screen.getByRole("button", { name: /sign in/i });
+const activeForm = () => screen.getByRole("tabpanel");
+const usernameInput = () => within(activeForm()).getByRole("textbox");
+const passwordInput = () => within(activeForm()).getByLabelText(/^Password/);
+const submit = () => within(activeForm()).getByRole("button", { name: /sign in/i });
 
 async function fillAndSubmit(identifier: string, password: string) {
   const u = userEvent.setup();
@@ -58,6 +50,25 @@ async function fillAndSubmit(identifier: string, password: string) {
 }
 
 describe("LoginPage", () => {
+  it("offers Customer and Banker sign-in tabs, Customer first", async () => {
+    renderLogin();
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent?.trim())).toEqual(["Customer", "Banker"]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(within(activeForm()).getByLabelText(/^Customer ID or email/)).toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Banker" }));
+    expect(within(activeForm()).getByLabelText(/^Employee ID or email/)).toBeInTheDocument();
+    expect(submit()).toHaveTextContent("Sign in as banker");
+  });
+
+  it("shows the bank logo and the sample brand panel", () => {
+    renderLogin();
+    expect(screen.getAllByText(/Lumen/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Banking that explains itself.");
+    expect(screen.getByRole("list", { name: "Why Lumen Bank" }).children).toHaveLength(3);
+  });
+
   it("shows inline errors with aria-invalid and does not call the API when empty", async () => {
     renderLogin();
     await userEvent.setup().click(submit());
@@ -80,14 +91,14 @@ describe("LoginPage", () => {
     expect(passwordInput()).toHaveAttribute("type", "password");
   });
 
-  it("posts trimmed credentials with cookies and follows a safe internal redirect", async () => {
-    respondWith(200, USER);
+  it("posts trimmed customer credentials with cookies and follows a safe internal redirect", async () => {
+    respondWith(200, CUSTOMER);
     const router = renderLogin("/login?redirect=%2Fprofile");
     const u = userEvent.setup();
 
     await u.type(usernameInput(), "  user@example.test ");
     await u.type(passwordInput(), "correct horse battery");
-    await u.click(screen.getByLabelText("Keep me signed in"));
+    await u.click(within(activeForm()).getByLabelText("Keep me signed in"));
     await u.click(submit());
 
     expect(await screen.findByText("Profile page")).toBeInTheDocument();
@@ -98,14 +109,25 @@ describe("LoginPage", () => {
     expect(init?.method).toBe("POST");
     expect(init?.credentials).toBe("include");
     expect(JSON.parse(String(init?.body))).toEqual({
+      portal: "customer",
       identifier: "user@example.test",
       password: "correct horse battery",
       remember: true,
     });
   });
 
+  it("sends portal=banker from the Banker tab", async () => {
+    respondWith(200, BANKER);
+    renderLogin();
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Banker" }));
+    await fillAndSubmit("staff@example.test", "correct horse battery");
+
+    expect(await screen.findByText("Home page")).toBeInTheDocument();
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toMatchObject({ portal: "banker" });
+  });
+
   it("ignores an external redirect target (open-redirect guard)", async () => {
-    respondWith(200, USER);
+    respondWith(200, CUSTOMER);
     renderLogin("/login?redirect=%2F%2Fevil.example");
     await fillAndSubmit("user@example.test", "correct horse battery");
     expect(await screen.findByText("Home page")).toBeInTheDocument();
@@ -146,5 +168,15 @@ describe("LoginPage", () => {
     await fillAndSubmit("user@example.test", "correct horse battery");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Can't reach the server");
+  });
+
+  it.each([
+    ["Forgot password?", "Forgot page"],
+    ["Open an account", "Register page"],
+    ["Help", "Help page"],
+  ])("link %s goes to its page", async (name, page) => {
+    renderLogin();
+    await userEvent.setup().click(screen.getAllByRole("link", { name })[0] as HTMLElement);
+    expect(await screen.findByText(page)).toBeInTheDocument();
   });
 });

@@ -12,18 +12,18 @@ const users = openUserStore(config.DATABASE_PATH);
 // Demo accounts are created (or their passwords reset) only when their password is set in server/.env.
 const demoAccounts: Array<Omit<DemoAccount, "password"> & { password: string | undefined }> = [
   {
-    username: "demo",
-    email: "demo@example.com",
-    name: "Demo User",
-    role: "user",
-    password: config.DEMO_USER_PASSWORD,
+    username: "customer",
+    email: "customer@example.com",
+    name: "[Sample Customer]",
+    role: "customer",
+    password: config.DEMO_CUSTOMER_PASSWORD,
   },
   {
-    username: "admin",
-    email: "admin@example.com",
-    name: "Demo Admin",
-    role: "admin",
-    password: config.DEMO_ADMIN_PASSWORD,
+    username: "banker",
+    email: "banker@example.com",
+    name: "[Sample Banker]",
+    role: "banker",
+    password: config.DEMO_BANKER_PASSWORD,
   },
 ];
 for (const { password, ...account } of demoAccounts) {

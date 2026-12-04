@@ -2,7 +2,8 @@ import { Router, type NextFunction, type Request, type Response } from "express"
 import bcrypt from "bcryptjs";
 import { loginSchema } from "@app/shared";
 import type { LoginLimiter } from "../auth/loginLimiter";
-import { REMEMBER_TTL_SECONDS, SESSION_TTL_SECONDS, readCookie, type SessionSigner } from "../auth/session";
+import { currentUser, sessionCookieName } from "../auth/requireUser";
+import { REMEMBER_TTL_SECONDS, SESSION_TTL_SECONDS, type SessionSigner } from "../auth/session";
 import { BCRYPT_COST, type UserStore } from "../auth/userStore";
 
 export type AuthDeps = {
@@ -16,9 +17,6 @@ export type AuthDeps = {
 };
 
 const INVALID_CREDENTIALS = "Incorrect username or password.";
-
-/** `__Host-` pins the cookie to this host and path `/`, but browsers only accept it over https. */
-const sessionCookieName = (secure: boolean) => (secure ? "__Host-session" : "session");
 
 /** /api/auth/* — sign in, current user, sign out. The session is an HttpOnly cookie only. */
 export function authRouter({ users, sessions, limiter, clientOrigin, secureCookies }: AuthDeps): Router {
@@ -48,7 +46,7 @@ export function authRouter({ users, sessions, limiter, clientOrigin, secureCooki
       res.status(400).json({ error: INVALID_CREDENTIALS });
       return;
     }
-    const { identifier, password, remember } = parsed.data;
+    const { portal, identifier, password, remember } = parsed.data;
 
     const limitKey = `${req.ip ?? "unknown"}|${identifier.toLowerCase()}`;
     const wait = limiter.retryAfterSeconds(limitKey);
@@ -59,7 +57,9 @@ export function authRouter({ users, sessions, limiter, clientOrigin, secureCooki
 
     const stored = users.findByIdentifier(identifier);
     const matches = await bcrypt.compare(password, stored?.passwordHash ?? dummyHash);
-    if (!stored || !matches) {
+    // Signing in on the wrong tab (customer vs banker) fails exactly like a wrong password,
+    // so the response never reveals which kind of account a username belongs to.
+    if (!stored || !matches || stored.user.role !== portal) {
       limiter.recordFailure(limitKey);
       res.status(401).json({ error: INVALID_CREDENTIALS });
       return;
@@ -79,9 +79,7 @@ export function authRouter({ users, sessions, limiter, clientOrigin, secureCooki
   });
 
   router.get("/me", async (req: Request, res: Response) => {
-    const token = readCookie(req.headers.cookie, cookieName);
-    const userId = token ? await sessions.verify(token) : undefined;
-    const user = userId ? users.findById(userId) : undefined;
+    const user = await currentUser(req, { users, sessions, secureCookies });
     if (!user) {
       res.status(401).json({ error: "Not signed in." });
       return;

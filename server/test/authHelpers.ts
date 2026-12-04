@@ -13,7 +13,14 @@ export function testAuthDeps(limiter: LoginLimiter = createLoginLimiter()): Auth
     username: "demo",
     email: "demo@example.com",
     name: "Demo User",
-    role: "user",
+    role: "customer",
+    password: TEST_PASSWORD,
+  });
+  users.upsertDemoAccount({
+    username: "staff",
+    email: "staff@example.com",
+    name: "Demo Banker",
+    role: "banker",
     password: TEST_PASSWORD,
   });
   return {

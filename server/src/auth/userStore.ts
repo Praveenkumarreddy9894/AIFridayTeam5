@@ -35,6 +35,36 @@ export type UserStore = {
   close(): void;
 };
 
+const USERS_COLUMNS = `
+  id            TEXT PRIMARY KEY,
+  username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  name          TEXT NOT NULL,
+  role          TEXT NOT NULL CHECK (role IN ('customer', 'banker')),
+  password_hash TEXT NOT NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+`;
+
+/** Databases created before the customer/banker split used roles user/admin: map them across once. */
+function migrateLegacyRoles(db: Database.Database) {
+  const table = db
+    .prepare<[], { sql: string }>("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'")
+    .get();
+  if (!table || !table.sql.includes("'admin'")) return;
+  db.transaction(() => {
+    db.exec("ALTER TABLE users RENAME TO users_legacy");
+    db.exec(`CREATE TABLE users (${USERS_COLUMNS})`);
+    db.exec(`
+      INSERT INTO users (id, username, email, name, role, password_hash, created_at)
+      SELECT id, username, email, name,
+             CASE role WHEN 'admin' THEN 'banker' ELSE 'customer' END,
+             password_hash, created_at
+      FROM users_legacy
+    `);
+    db.exec("DROP TABLE users_legacy");
+  })();
+}
+
 function toAuthUser(row: UserRow): AuthUser {
   return { id: row.id, name: row.name, email: row.email, role: row.role };
 }
@@ -43,17 +73,8 @@ export function openUserStore(databasePath: string): UserStore {
   if (databasePath !== ":memory:") mkdirSync(dirname(databasePath), { recursive: true });
   const db = new Database(databasePath);
   db.pragma("journal_mode = WAL");
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS users (
-      id            TEXT PRIMARY KEY,
-      username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
-      email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
-      name          TEXT NOT NULL,
-      role          TEXT NOT NULL CHECK (role IN ('user', 'admin')),
-      password_hash TEXT NOT NULL,
-      created_at    TEXT NOT NULL DEFAULT (datetime('now'))
-    )
-  `);
+  migrateLegacyRoles(db);
+  db.exec(`CREATE TABLE IF NOT EXISTS users (${USERS_COLUMNS})`);
 
   const byIdentifier = db.prepare<[string, string], UserRow>(
     "SELECT id, username, email, name, role, password_hash FROM users WHERE username = ? OR email = ?",

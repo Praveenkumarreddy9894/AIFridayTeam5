@@ -11,11 +11,22 @@ Every answer shows its reasoning steps, cited sources and Approve / Escalate.
 
 ```bash
 npm install
-cp server/.env.example server/.env   # fill in the two JWT secrets; optionally an LLM key (see below)
+cp server/.env.example server/.env   # fill in the two JWT secrets and the two demo passwords (see below)
 npm run dev                          # client http://localhost:5173  ·  API http://localhost:4000
 ```
 
-Open http://localhost:5173/chat (or click **Open FD Copilot** on the home page).
+Open http://localhost:5173. Signed-out visitors always land on the **sign-in page**, which has two tabs:
+
+| Tab      | Demo username | Password (set in `server/.env`) | After sign-in                |
+| -------- | ------------- | ------------------------------- | ---------------------------- |
+| Customer | `customer`    | `DEMO_CUSTOMER_PASSWORD`        | "My deposits" dashboard      |
+| Banker   | `banker`      | `DEMO_BANKER_PASSWORD`          | "Branch servicing" dashboard |
+
+Passwords must be at least 12 characters; an account is only created when its password is set. Signing in on
+the wrong tab fails exactly like a wrong password. The FD Copilot (`/chat`) is available to both roles.
+
+Public pages (no sign-in): `/forgot-password`, `/register`, `/help`, `/security`, `/privacy`, `/terms`.
+"Lumen Bank" is a fictional demo bank; all figures are placeholders.
 
 On first start the API downloads a ~25 MB embedding model from huggingface.co and indexes the knowledge base
 in memory (a few seconds). The chat shows "Indexing knowledge base…" until it is ready.
@@ -80,5 +91,6 @@ prompts/           Prompt log
 
 ## Status
 
-Merged from `feature/front-end` (UI shell) and `feature/fd-rag-app` (RAG backend). The sign-in page is UI only:
-the auth API (`/api/auth/*`) is not built yet, and `/chat` is not yet behind login.
+Merged from `feature/front-end` (UI shell) and `feature/fd-rag-app` (RAG backend). Sign-in is real (bcrypt +
+SQLite + an HttpOnly session cookie); every app page and `/api/copilot/*` require a signed-in customer or banker.
+Forgot-password and Open-an-account are demo forms: they validate input but send nothing.

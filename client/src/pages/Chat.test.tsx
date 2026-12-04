@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import type { CopilotAnswer } from "@app/shared";
-import { routerFuture } from "@/app/router";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import { ChatPage } from "@/pages/Chat";
+import { renderRoutes } from "@/test/render";
 
 const fetchMock = vi.fn<typeof fetch>();
+
+const ME = { id: "u_1", name: "[Sample Customer]", email: "c@example.test", role: "customer" };
 
 const READY = { state: "ready", retriever: "in-memory vectors", passages: 175, llm: "claude via gateway" };
 
@@ -39,6 +39,7 @@ type Handler = (body: unknown) => Response | Promise<Response>;
 function mockApi(onAsk: Handler, status: () => Response = () => json(READY)) {
   fetchMock.mockImplementation(async (input, init) => {
     const url = String(input);
+    if (url === "/api/auth/me") return json(ME);
     if (url === "/api/copilot/status") return status();
     if (url === "/api/copilot/ask") return onAsk(JSON.parse(String(init?.body)));
     return json({ error: "Not found" }, { status: 404 });
@@ -54,14 +55,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 function renderChat() {
-  const router = createMemoryRouter([{ path: "/chat", element: <ChatPage /> }], {
-    initialEntries: ["/chat"],
-  });
-  render(
-    <ThemeProvider>
-      <RouterProvider router={router} future={routerFuture} />
-    </ThemeProvider>,
-  );
+  renderRoutes([{ path: "/chat", element: <ChatPage /> }], "/chat");
 }
 
 const input = () => screen.getByLabelText("Message Copilot");
@@ -163,7 +157,11 @@ describe("ChatPage", () => {
 
   it("explains a network failure", async () => {
     fetchMock.mockImplementation(async (url) =>
-      String(url) === "/api/copilot/status" ? json(READY) : Promise.reject(new TypeError("Failed to fetch")),
+      String(url) === "/api/copilot/status"
+        ? json(READY)
+        : String(url) === "/api/auth/me"
+          ? json(ME)
+          : Promise.reject(new TypeError("Failed to fetch")),
     );
     renderChat();
     const u = userEvent.setup();

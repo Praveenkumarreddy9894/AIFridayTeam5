@@ -5,7 +5,7 @@ import { copilotAnswerSchema } from "@app/shared";
 import { createApp } from "../src/app";
 import { LlmError, type Answerer } from "../src/rag/llm";
 import { createRagService, type RagDeps } from "../src/rag/service";
-import { testAuthDeps } from "./authHelpers";
+import { TEST_ORIGIN, TEST_PASSWORD, testAuthDeps } from "./authHelpers";
 import { testRagConfig } from "./rag/helpers";
 
 const servers: Server[] = [];
@@ -23,13 +23,26 @@ async function startApi(env: Record<string, string> = {}, deps: Partial<RagDeps>
   const rag = createRagService(testRagConfig(env), () => {}, deps);
   if (start) await rag.start();
   const base = await listen(createServer(createApp({ rag, auth: testAuthDeps(), exposeSearch: true })));
-  const post = (path: string, body: unknown) =>
+  // The Copilot API requires a session: sign in once as the demo customer.
+  const signIn = await fetch(`${base}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: TEST_ORIGIN },
+    body: JSON.stringify({
+      portal: "customer",
+      identifier: "demo",
+      password: TEST_PASSWORD,
+      remember: false,
+    }),
+  });
+  const cookie = signIn.headers.get("set-cookie")?.split(";")[0] ?? "";
+  const post = (path: string, body: unknown, withSession = true) =>
     fetch(base + path, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(withSession ? { Cookie: cookie } : {}) },
       body: JSON.stringify(body),
     });
-  return { rag, base, post };
+  const get = (path: string) => fetch(base + path, { headers: { Cookie: cookie } });
+  return { rag, base, post, get };
 }
 
 const fakeAnswerer =
@@ -37,6 +50,12 @@ const fakeAnswerer =
   () => ({ label: "fake-llm", answer: impl });
 
 describe("POST /api/copilot/ask", () => {
+  it("requires a signed-in user", async () => {
+    const { post, base } = await startApi();
+    expect((await post("/api/copilot/ask", { question: "penalty?" }, false)).status).toBe(401);
+    expect((await fetch(`${base}/api/copilot/status`)).status).toBe(401);
+  });
+
   it("validates the question", async () => {
     const { post } = await startApi();
     for (const body of [{}, { question: "   " }, { question: "x".repeat(2001) }]) {
@@ -54,8 +73,8 @@ describe("POST /api/copilot/ask", () => {
   });
 
   it("answers from retrieved passages when no LLM is configured", async () => {
-    const { post, base } = await startApi();
-    const status = await (await fetch(`${base}/api/copilot/status`)).json();
+    const { post, get } = await startApi();
+    const status = await (await get("/api/copilot/status")).json();
     expect(status).toMatchObject({ state: "ready", retriever: "keyword (BM25)", llm: null });
 
     const res = await post("/api/copilot/ask", { question: "What is the penalty for premature withdrawal?" });

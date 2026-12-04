@@ -1,26 +1,52 @@
 import { createBrowserRouter } from "react-router-dom";
+import { RedirectIfSignedIn, RequireAuth } from "@/auth/guards";
 import { ThemePreview } from "@/app/ThemePreview";
 import { ChatPage } from "@/pages/Chat";
+import { ForgotPasswordPage } from "@/pages/ForgotPassword";
+import { HomePage } from "@/pages/Home";
+import { InfoPage } from "@/pages/InfoPage";
 import { LoginPage } from "@/pages/Login";
+import { NotFoundPage } from "@/pages/NotFound";
+import { RegisterPage } from "@/pages/Register";
 
 // Opt in to v7 behaviour now so the eventual upgrade is a no-op (and dev has no future-flag warnings).
 export const routerFuture = { v7_startTransition: true } as const;
 
-export const router = createBrowserRouter(
-  [
-    { path: "/login", element: <LoginPage /> },
-    // FD Copilot (RAG over the FD knowledge base); becomes a protected route once auth lands (step 4).
-    { path: "/chat", element: <ChatPage /> },
-    // TEMPORARY: theme showcase until the protected app shell lands (steps 4/6).
-    { path: "/", element: <ThemePreview /> },
-  ],
+export const routes = [
+  // Public pages.
   {
-    future: {
-      v7_relativeSplatPath: true,
-      v7_fetcherPersist: true,
-      v7_normalizeFormMethod: true,
-      v7_partialHydration: true,
-      v7_skipActionErrorRevalidation: true,
-    },
+    path: "/login",
+    element: (
+      <RedirectIfSignedIn>
+        <LoginPage />
+      </RedirectIfSignedIn>
+    ),
   },
-);
+  { path: "/forgot-password", element: <ForgotPasswordPage /> },
+  { path: "/register", element: <RegisterPage /> },
+  { path: "/help", element: <InfoPage page="help" /> },
+  { path: "/security", element: <InfoPage page="security" /> },
+  { path: "/privacy", element: <InfoPage page="privacy" /> },
+  { path: "/terms", element: <InfoPage page="terms" /> },
+
+  // Everything else needs a signed-in customer or banker; signed-out visitors land on /login.
+  {
+    element: <RequireAuth />,
+    children: [
+      { path: "/", element: <HomePage /> },
+      { path: "/chat", element: <ChatPage /> },
+      { path: "/theme", element: <ThemePreview /> },
+    ],
+  },
+  { path: "*", element: <NotFoundPage /> },
+];
+
+export const router = createBrowserRouter(routes, {
+  future: {
+    v7_relativeSplatPath: true,
+    v7_fetcherPersist: true,
+    v7_normalizeFormMethod: true,
+    v7_partialHydration: true,
+    v7_skipActionErrorRevalidation: true,
+  },
+});

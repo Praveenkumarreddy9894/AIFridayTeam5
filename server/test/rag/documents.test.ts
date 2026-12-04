@@ -51,6 +51,7 @@ describe("loadChunks (real knowledge base)", () => {
       new Set([
         "Historical-FD-Rates-Less-than-Rs-3-Crs.pdf",
         "fd_faq.md",
+        "fd_interest_rates.md",
         "fd_maturity_policy.md",
         "premature_withdrawal_and_closure.md",
       ]),

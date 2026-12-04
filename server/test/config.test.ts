@@ -49,7 +49,7 @@ describe("parseConfig", () => {
   });
 
   it("rejects demo passwords shorter than the policy", () => {
-    expect(issuesFor({ ...valid, DEMO_ADMIN_PASSWORD: "short" }).join()).toMatch(/DEMO_ADMIN_PASSWORD/);
+    expect(issuesFor({ ...valid, DEMO_BANKER_PASSWORD: "short" }).join()).toMatch(/DEMO_BANKER_PASSWORD/);
   });
 
   it("never echoes secret values in error messages", () => {

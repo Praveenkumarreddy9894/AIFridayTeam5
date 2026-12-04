@@ -1,20 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  ArrowUp,
-  Check,
-  CircleAlert,
-  Copy,
-  Database,
-  RotateCw,
-  Sparkles,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowUp, Check, CircleAlert, Copy, Database, RotateCw, Sparkles, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { COPILOT_QUESTION_MAX_LENGTH, type CopilotAnswer, type CopilotSource } from "@app/shared";
-import { BrandMark } from "@/components/BrandMark";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AppShell } from "@/components/AppShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -174,26 +162,7 @@ export function ChatPage() {
   const canSend = draft.trim().length > 0 && !typing;
 
   return (
-    <div className="mx-auto flex h-dvh max-w-4xl flex-col gap-4 p-4 md:p-6">
-      <a
-        href="#chat-input"
-        className="sr-only rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50"
-      >
-        Skip to message box
-      </a>
-
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="icon" aria-label="Back to home">
-            <Link to="/">
-              <ArrowLeft aria-hidden />
-            </Link>
-          </Button>
-          <BrandMark />
-        </div>
-        <ThemeToggle />
-      </header>
-
+    <AppShell wide={false} fullHeight skipTo="chat-input" skipLabel="Skip to message box">
       <main
         aria-labelledby="chat-title"
         className="glass flex min-h-0 flex-1 flex-col gap-3 rounded-2xl p-4 md:p-6"
@@ -298,7 +267,7 @@ export function ChatPage() {
           happens without your approval.
         </p>
       </main>
-    </div>
+    </AppShell>
   );
 }
 
