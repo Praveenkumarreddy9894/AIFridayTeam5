@@ -1,9 +1,11 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import type { RagService } from "./rag/service";
+import { authRouter, type AuthDeps } from "./routes/auth";
 import { copilotRouter } from "./routes/copilot";
 
 export type AppDeps = {
   rag: RagService;
+  auth: AuthDeps;
   /** Expose POST /api/copilot/search (retrieval debugging). Off in production. */
   exposeSearch?: boolean;
   log?: (message: string) => void;
@@ -11,9 +13,9 @@ export type AppDeps = {
 
 /**
  * Builds the Express app without listening, so tests can drive it directly.
- * Security middleware (helmet, CORS, CSRF, rate limits) and auth routes are added in step 3.
+ * Still to come: helmet, CORS, the CSRF header and token refresh.
  */
-export function createApp({ rag, exposeSearch = false, log = () => {} }: AppDeps): Express {
+export function createApp({ rag, auth, exposeSearch = false, log = () => {} }: AppDeps): Express {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", false);
@@ -23,6 +25,7 @@ export function createApp({ rag, exposeSearch = false, log = () => {} }: AppDeps
     res.json({ status: "ok" });
   });
 
+  app.use("/api/auth", authRouter(auth));
   app.use("/api/copilot", copilotRouter(rag, { exposeSearch }));
 
   app.use("/api", (_req, res) => {

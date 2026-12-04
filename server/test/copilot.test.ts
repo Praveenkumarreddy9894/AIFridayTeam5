@@ -5,6 +5,7 @@ import { copilotAnswerSchema } from "@app/shared";
 import { createApp } from "../src/app";
 import { LlmError, type Answerer } from "../src/rag/llm";
 import { createRagService, type RagDeps } from "../src/rag/service";
+import { testAuthDeps } from "./authHelpers";
 import { testRagConfig } from "./rag/helpers";
 
 const servers: Server[] = [];
@@ -21,7 +22,7 @@ async function listen(server: Server): Promise<string> {
 async function startApi(env: Record<string, string> = {}, deps: Partial<RagDeps> = {}, start = true) {
   const rag = createRagService(testRagConfig(env), () => {}, deps);
   if (start) await rag.start();
-  const base = await listen(createServer(createApp({ rag, exposeSearch: true })));
+  const base = await listen(createServer(createApp({ rag, auth: testAuthDeps(), exposeSearch: true })));
   const post = (path: string, body: unknown) =>
     fetch(base + path, {
       method: "POST",
