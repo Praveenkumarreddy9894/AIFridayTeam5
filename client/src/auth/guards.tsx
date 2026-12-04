@@ -3,6 +3,8 @@ import { Navigate, Outlet, useLocation, useSearchParams } from "react-router-dom
 import { useCurrentUser } from "@/auth/useAuth";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { CopilotLauncher } from "@/copilot/CopilotLauncher";
+import { CopilotProvider } from "@/copilot/CopilotProvider";
 import { safeRedirect } from "@/lib/safeRedirect";
 
 function FullPageStatus({ children }: { children: ReactNode }) {
@@ -42,7 +44,12 @@ export function RequireAuth() {
     const redirect = here === "/" ? "" : `?redirect=${encodeURIComponent(here)}`;
     return <Navigate to={`/login${redirect}`} replace />;
   }
-  return <Outlet />;
+  return (
+    <CopilotProvider>
+      <Outlet />
+      <CopilotLauncher />
+    </CopilotProvider>
+  );
 }
 
 /**

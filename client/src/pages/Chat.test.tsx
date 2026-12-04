@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { CopilotAnswer } from "@app/shared";
+import { CopilotProvider } from "@/copilot/CopilotProvider";
 import { ChatPage } from "@/pages/Chat";
 import { renderRoutes } from "@/test/render";
 
@@ -55,7 +56,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 function renderChat() {
-  renderRoutes([{ path: "/chat", element: <ChatPage /> }], "/chat");
+  renderRoutes(
+    [
+      {
+        path: "/chat",
+        element: (
+          <CopilotProvider>
+            <ChatPage />
+          </CopilotProvider>
+        ),
+      },
+    ],
+    "/chat",
+  );
 }
 
 const input = () => screen.getByLabelText("Message Copilot");

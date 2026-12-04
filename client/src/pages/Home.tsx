@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarClock, PiggyBank, Plus, RefreshCcw, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarClock, PiggyBank, Plus, RefreshCcw, Repeat, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import type { AuthUser } from "@app/shared";
 import { useCurrentUser } from "@/auth/useAuth";
@@ -10,6 +10,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatINR } from "@/lib/utils";
+import { GoalPlanner } from "@/portfolio/GoalPlanner";
+import { PortfolioOverview } from "@/portfolio/PortfolioOverview";
+import { SAMPLE_FDS, currentValues } from "@/portfolio/samplePortfolio";
 
 /** All figures on this page are sample data for the demo. */
 
@@ -38,7 +41,9 @@ export function HomePage() {
     <AppShell>
       <main id="main" tabIndex={-1} className="flex flex-col gap-5">
         <div>
-          <p className="mono-label">Home / {user.role === "banker" ? "Branch servicing" : "My deposits"}</p>
+          <p className="mono-label">
+            Home / {user.role === "banker" ? "Branch servicing" : "My investments"}
+          </p>
           <h1 className="text-[30px] font-bold leading-[1.15] tracking-[-0.6px]">
             {greeting()}, {user.name}
           </h1>
@@ -75,24 +80,16 @@ function CopilotTile({ prompts, user }: { prompts: string[]; user: AuthUser["rol
   );
 }
 
-const CUSTOMER_FDS: {
-  id: string;
-  amount: number;
-  rate: string;
-  maturity: string;
-  instruction: Instruction;
-}[] = [
-  { id: "FD ••••1024", amount: 250000, rate: "[VALUE]%", maturity: "[DATE]", instruction: "Auto-renew" },
-  { id: "FD ••••2231", amount: 500000, rate: "[VALUE]%", maturity: "[DATE]", instruction: "Not given" },
-  { id: "FD ••••3307", amount: 100000, rate: "[VALUE]%", maturity: "[DATE]", instruction: "Pay out" },
-];
-
 function CustomerHome() {
+  const values = currentValues();
+  const total = values.fd + values.mf + values.rd;
   return (
     <BentoGrid>
-      <Tile span="2x1" hero tag="Total in fixed deposits">
-        <p className="font-mono text-[40px] font-bold leading-none tracking-[-1px]">₹[VALUE]</p>
-        <p className="text-sm text-primary-foreground">Across {CUSTOMER_FDS.length} deposits (sample)</p>
+      <Tile span="2x1" hero tag="Total portfolio value">
+        <p className="font-mono text-[40px] font-bold leading-none tracking-[-1px]">{formatINR(total)}</p>
+        <p className="text-sm text-primary-foreground">
+          Across fixed deposits, mutual funds and a recurring deposit (sample)
+        </p>
       </Tile>
       <Tile tag="Next maturity" title="FD ••••2231">
         <p className="flex items-center gap-2 font-mono text-2xl font-bold">
@@ -109,6 +106,9 @@ function CustomerHome() {
         <p className="text-xs text-muted-foreground">Before TDS (sample)</p>
       </Tile>
 
+      <PortfolioOverview />
+      <GoalPlanner />
+
       <Tile span="4x1" tag="Sample data" title="Your fixed deposits">
         <Table>
           <TableHeader>
@@ -121,11 +121,11 @@ function CustomerHome() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {CUSTOMER_FDS.map((fd) => (
+            {SAMPLE_FDS.map((fd) => (
               <TableRow key={fd.id}>
                 <TableCell className="font-mono">{fd.id}</TableCell>
-                <TableCell className="text-right font-mono">{formatINR(fd.amount)}</TableCell>
-                <TableCell className="font-mono">{fd.rate}</TableCell>
+                <TableCell className="text-right font-mono">{formatINR(fd.principal)}</TableCell>
+                <TableCell className="font-mono">{fd.ratePct.toFixed(2)}%</TableCell>
                 <TableCell className="font-mono">{fd.maturity}</TableCell>
                 <TableCell>{instructionBadge(fd.instruction)}</TableCell>
               </TableRow>
@@ -141,10 +141,13 @@ function CustomerHome() {
           "What is the premature withdrawal penalty?",
         ]}
       />
-      <Tile span="2x1" tag="Quick actions" title="Manage your deposits">
+      <Tile span="2x1" tag="Quick actions" title="Manage your investments">
         <div className="mt-auto flex flex-wrap gap-2">
           <Button onClick={demoAction("Opening a new FD")}>
             <Plus aria-hidden /> Open a new FD
+          </Button>
+          <Button variant="secondary" onClick={demoAction("Increasing your RD instalment")}>
+            <Repeat aria-hidden /> Top up RD
           </Button>
           <Button variant="secondary" onClick={demoAction("Changing a maturity instruction")}>
             <RefreshCcw aria-hidden /> Change maturity instruction
