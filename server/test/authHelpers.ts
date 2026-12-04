@@ -1,6 +1,9 @@
 import { createLoginLimiter, type LoginLimiter } from "../src/auth/loginLimiter";
 import { createSessionSigner } from "../src/auth/session";
 import { openUserStore, type UserStore } from "../src/auth/userStore";
+import { createGoalService } from "../src/goals/goalService";
+import { openGoalStore } from "../src/goals/goalStore";
+import { openPortfolioStore } from "../src/portfolio/portfolioStore";
 import type { AuthDeps } from "../src/routes/auth";
 
 export const TEST_ORIGIN = "http://localhost:5173";
@@ -34,4 +37,11 @@ export function testAuthDeps(limiter: LoginLimiter = createLoginLimiter()): Auth
     clientOrigin: TEST_ORIGIN,
     secureCookies: false,
   };
+}
+
+/** In-memory holdings and goals for createApp, sharing the test clock. */
+export function testDataDeps(users: UserStore, clock?: () => Date) {
+  const portfolio = openPortfolioStore(":memory:");
+  const goalStore = openGoalStore(":memory:");
+  return { portfolio, goalStore, goals: createGoalService({ goals: goalStore, portfolio, users, clock }) };
 }

@@ -258,6 +258,13 @@ function UserBubble({ text, time }: { text: string; time: Date }) {
   );
 }
 
+/** Knowledge-base file names are internal: drop "(best match: file.md)" and any bare file name. */
+function hideFileNames(text: string): string {
+  return text
+    .replace(/\s*\(best match:[^)]*\)/i, "")
+    .replace(/\s*\b[\w.-]+\.(md|txt|pdf)\b(\s*\(page \d+\))?/gi, "");
+}
+
 function SourceList({ sources }: { sources: CopilotSource[] }) {
   if (!sources.length) return null;
   return (
@@ -266,7 +273,7 @@ function SourceList({ sources }: { sources: CopilotSource[] }) {
         <li key={s.ref}>
           <details className="group rounded-[6px] border border-line2 px-2 py-1">
             <summary className="cursor-pointer list-inside font-mono text-[11px] text-muted-foreground">
-              [{s.ref}] {s.source}
+              [{s.ref}] Source {s.ref}
               <span className="sr-only">, relevance</span> · {s.score.toFixed(2)}
             </summary>
             <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-normal text-ink2">
@@ -293,7 +300,7 @@ function AiMessage({ message, disabled, onCopy, onRetry, onDecide }: AiMessagePr
     <article aria-label="Copilot message" className="flex max-w-[88%] gap-2.5">
       <AiAvatar />
       <div className="flex min-w-0 flex-col gap-1.5">
-        <MessageMeta name="Copilot" time={message.time} />
+        <MessageMeta name="Agent" time={message.time} />
 
         <div className="rounded-[16px_16px_16px_4px] border border-edge bg-raise px-3.5 py-3 text-sm leading-normal">
           {!reply ? (
@@ -308,25 +315,25 @@ function AiMessage({ message, disabled, onCopy, onRetry, onDecide }: AiMessagePr
           ) : (
             <div className="flex flex-col gap-3">
               <p className="mono-label">Reasoning · {reply.steps.length} steps</p>
-              <ol className="flex flex-col gap-1.5">
+              {/* <ol className="flex flex-col gap-1.5">
                 {reply.steps.map((step, i) => (
                   <li key={step} className="flex gap-2.5 text-ink2">
                     <span className="font-mono text-xs text-muted-foreground">
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    {step}
+                    {hideFileNames(step)}
                   </li>
                 ))}
-              </ol>
+              </ol> */}
               <Separator />
-              <p className="whitespace-pre-wrap break-words">{reply.answer}</p>
+              <p className="whitespace-pre-wrap break-words">{hideFileNames(reply.answer)}</p>
               {reply.mode === "retrieval-only" && (
                 <p className="text-xs text-muted-foreground">
                   Retrieval-only mode: add an LLM key on the server for written answers.
                 </p>
               )}
-              <SourceList sources={reply.sources} />
-              {reply.decision ? (
+              {/* <SourceList sources={reply.sources} /> */}
+              {/* {reply.decision ? (
                 <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
                   {reply.decision === "approved" ? (
                     <>
@@ -347,7 +354,7 @@ function AiMessage({ message, disabled, onCopy, onRetry, onDecide }: AiMessagePr
                     Escalate
                   </Button>
                 </div>
-              )}
+              )} */}
             </div>
           )}
         </div>

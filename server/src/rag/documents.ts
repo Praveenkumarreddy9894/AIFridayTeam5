@@ -19,6 +19,28 @@ export function chunk(text: string, size = CHUNK_SIZE, overlap = CHUNK_OVERLAP):
   return out;
 }
 
+/**
+ * Split markdown at its ## / ### headings, then chunk each section and start every chunk with
+ * its heading, so a piece cut from the middle of a section still names its subject
+ * (e.g. which fund a "Top 10 holdings" line belongs to).
+ */
+export function chunkMarkdown(text: string, size = CHUNK_SIZE, overlap = CHUNK_OVERLAP): string[] {
+  const sections: { heading: string; lines: string[] }[] = [{ heading: "", lines: [] }];
+  for (const line of text.split(/\r?\n/)) {
+    if (/^#{2,3}\s/.test(line)) sections.push({ heading: line.replace(/^#+\s*/, "").trim(), lines: [] });
+    else sections.at(-1)?.lines.push(line);
+  }
+  return sections.flatMap(({ heading, lines }) => {
+    const body = lines
+      .map((l) => l.trimEnd())
+      .join("\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    if (!body) return [];
+    return chunk(body, size, overlap).map((c) => (heading ? `${heading}\n${c}` : c));
+  });
+}
+
 async function readPdfPages(filePath: string): Promise<{ page: number; text: string }[]> {
   const parser = new PDFParse({ data: new Uint8Array(fs.readFileSync(filePath)) });
   try {
@@ -37,7 +59,7 @@ export async function loadChunks(docsDir: string, log: Logger = () => {}): Promi
 
     if (/\.(txt|md)$/i.test(file)) {
       const text = fs.readFileSync(filePath, "utf-8");
-      chunk(text).forEach((c, i) => chunks.push({ id: `${file}#${i}`, source: file, text: c }));
+      (/\.md$/i.test(file) ? chunkMarkdown(text) : chunk(text)).forEach((c, i) => chunks.push({ id: `${file}#${i}`, source: file, text: c }));
     } else if (/\.pdf$/i.test(file)) {
       // Chunk page by page so each chunk knows its page number (used in citations).
       // Rate-table pages are chunked one row per chunk; other pages use normal text chunks.

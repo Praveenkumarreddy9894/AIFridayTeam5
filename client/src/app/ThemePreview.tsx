@@ -36,7 +36,7 @@ export function ThemePreview() {
         <div className="flex items-center gap-2">
           <Button asChild>
             <Link to="/chat">
-              <Sparkles aria-hidden /> Open FD Copilot
+              <Sparkles aria-hidden /> Open Agent
             </Link>
           </Button>
           <ThemeToggle />

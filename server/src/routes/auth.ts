@@ -1,7 +1,8 @@
-import { Router, type NextFunction, type Request, type Response } from "express";
+import { Router, type Request, type Response } from "express";
 import bcrypt from "bcryptjs";
 import { loginSchema } from "@app/shared";
 import type { LoginLimiter } from "../auth/loginLimiter";
+import { requireClientOrigin as clientOriginGuard } from "../auth/requireClientOrigin";
 import { currentUser, sessionCookieName } from "../auth/requireUser";
 import { REMEMBER_TTL_SECONDS, SESSION_TTL_SECONDS, type SessionSigner } from "../auth/session";
 import { BCRYPT_COST, type UserStore } from "../auth/userStore";
@@ -32,13 +33,7 @@ export function authRouter({ users, sessions, limiter, clientOrigin, secureCooki
   });
 
   /** Login-CSRF and cross-site POST guard: the browser always sends Origin on POST. */
-  const requireClientOrigin = (req: Request, res: Response, next: NextFunction) => {
-    if (req.get("origin") !== clientOrigin) {
-      res.status(403).json({ error: "Request origin not allowed." });
-      return;
-    }
-    next();
-  };
+  const requireClientOrigin = clientOriginGuard(clientOrigin);
 
   router.post("/login", requireClientOrigin, async (req: Request, res: Response) => {
     const parsed = loginSchema.safeParse(req.body);

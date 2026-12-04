@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { to: "/", label: "Overview", end: true },
-  { to: "/chat", label: "FD Copilot", end: false },
+  { to: "/chat", label: "Agent", end: false },
 ] as const;
 
 /** Signed-in pages: logo, section nav, user + role, sign out, theme toggle. */

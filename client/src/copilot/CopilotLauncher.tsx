@@ -8,7 +8,7 @@ import { useCopilot } from "@/copilot/copilotContext";
 import { cn } from "@/lib/utils";
 
 /**
- * Floating "chat with the FD Copilot" button (bottom-right) on every signed-in page except /chat.
+ * Floating "chat with the Agent" button (bottom-right) on every signed-in page except /chat.
  * Opens a non-modal chat window that shares its conversation with the full /chat page.
  * Esc or the close button closes it and returns focus to the launcher.
  */
@@ -24,7 +24,7 @@ export function CopilotLauncher() {
       <Dialog.Trigger asChild>
         <button
           type="button"
-          aria-label={open ? "Close FD Copilot chat" : "Open FD Copilot chat"}
+          aria-label={open ? "Close Agent chat" : "Open Agent chat"}
           className={cn(
             "fixed bottom-5 right-5 z-40 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground",
             "shadow-[inset_0_1px_0_rgba(255,255,255,.35),0_14px_34px_var(--acc-soft)] transition-transform duration-150 ease-out hover:scale-105",
@@ -53,7 +53,7 @@ export function CopilotLauncher() {
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 flex-col gap-1">
               <Dialog.Title className="flex items-center gap-2 text-base font-bold tracking-[-0.3px]">
-                <Sparkles className="size-4 text-acc-ink" aria-hidden /> FD Copilot
+                <Sparkles className="size-4 text-acc-ink" aria-hidden /> Agent
               </Dialog.Title>
               <Dialog.Description className="sr-only">
                 Ask questions about fixed deposits. Answers come from the bank&apos;s FD knowledge base with

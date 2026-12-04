@@ -97,10 +97,10 @@ export const INFO_PAGES = {
         ),
       },
       {
-        heading: "AI Copilot",
+        heading: "AI Agent",
         body: (
           <p>
-            Questions you ask the FD Copilot are answered from the bank&apos;s FD knowledge base. Personal
+            Questions you ask the Agent are answered from the bank&apos;s FD knowledge base. Personal
             details are masked before any request to an AI model.
           </p>
         ),
@@ -128,7 +128,7 @@ export const INFO_PAGES = {
         heading: "AI suggestions",
         body: (
           <p>
-            The FD Copilot&apos;s answers are suggestions based on sample documents. Check them before relying
+            The Agent&apos;s answers are suggestions based on sample documents. Check them before relying
             on them. Bank staff remain responsible for every decision.
           </p>
         ),

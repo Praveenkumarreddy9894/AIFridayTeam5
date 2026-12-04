@@ -145,7 +145,7 @@ export function createRagService(config: RagConfig, log: Logger, deps: Partial<R
 
       if (!hits.length) {
         return {
-          answer: "I couldn't find anything about that in the FD knowledge base, so I can't answer it.",
+          answer: "I couldn't find anything about that in the knowledge base, so I can't answer it.",
           steps,
           sources: [],
           mode: answerer ? "llm" : "retrieval-only",

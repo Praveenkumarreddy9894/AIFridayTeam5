@@ -37,7 +37,7 @@ export function useCopilot(): CopilotState {
 }
 
 export const GREETING =
-  "Hi, I'm the FD Copilot. Ask me about fixed-deposit maturity, renewal, premature withdrawal or rates. " +
+  "Hi, I'm the Agent. Ask me about fixed-deposit maturity, renewal, premature withdrawal or rates. " +
   "I answer only from the bank's FD knowledge base, cite every source, and never act without your approval.";
 
 /** Plain-language error text for a failed ask. Server messages are already safe to show. */

@@ -5,7 +5,7 @@ import { copilotAnswerSchema } from "@app/shared";
 import { createApp } from "../src/app";
 import { LlmError, type Answerer } from "../src/rag/llm";
 import { createRagService, type RagDeps } from "../src/rag/service";
-import { TEST_ORIGIN, TEST_PASSWORD, testAuthDeps } from "./authHelpers";
+import { TEST_ORIGIN, TEST_PASSWORD, testAuthDeps, testDataDeps } from "./authHelpers";
 import { testRagConfig } from "./rag/helpers";
 
 const servers: Server[] = [];
@@ -22,7 +22,10 @@ async function listen(server: Server): Promise<string> {
 async function startApi(env: Record<string, string> = {}, deps: Partial<RagDeps> = {}, start = true) {
   const rag = createRagService(testRagConfig(env), () => {}, deps);
   if (start) await rag.start();
-  const base = await listen(createServer(createApp({ rag, auth: testAuthDeps(), exposeSearch: true })));
+  const auth = testAuthDeps();
+  const base = await listen(
+    createServer(createApp({ rag, auth, ...testDataDeps(auth.users), exposeSearch: true })),
+  );
   // The Copilot API requires a session: sign in once as the demo customer.
   const signIn = await fetch(`${base}/api/auth/login`, {
     method: "POST",

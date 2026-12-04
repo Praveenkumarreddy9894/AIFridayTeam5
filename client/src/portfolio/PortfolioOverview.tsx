@@ -1,18 +1,19 @@
 import type { ReactNode } from "react";
 import { Landmark, Repeat, TrendingUp } from "lucide-react";
+import { holdingsFor, type Portfolio } from "@app/shared";
 import { Tile } from "@/components/Tile";
 import { Progress } from "@/components/ui/progress";
 import { cn, formatINR } from "@/lib/utils";
 import {
   PRODUCTS,
-  SAMPLE_FDS,
-  SAMPLE_MF,
-  SAMPLE_RD,
   SERIES_BG,
   currentValues,
-  sampleHoldings,
+  fdAverageRate,
+  mfInvested,
+  mfMonthlySip,
+  mfValue,
   type ProductKey,
-} from "@/portfolio/samplePortfolio";
+} from "@/portfolio/portfolioModel";
 
 const pct = (part: number, whole: number) => (whole === 0 ? 0 : (part / whole) * 100);
 const formatPct = (value: number) => `${value.toFixed(1)}%`;
@@ -20,48 +21,57 @@ const formatPct = (value: number) => `${value.toFixed(1)}%`;
 const ICONS: Record<ProductKey, typeof Landmark> = { fd: Landmark, mf: TrendingUp, rd: Repeat };
 
 /** Allocation across FD, mutual funds and RD: one segmented bar plus a card per product. */
-export function PortfolioOverview() {
-  const values = currentValues();
+export function PortfolioOverview({ portfolio }: { portfolio: Portfolio }) {
+  const values = currentValues(portfolio);
   const total = values.fd + values.mf + values.rd;
-  const fdRate = sampleHoldings(0).fd.ratePct;
-  const mfGain = SAMPLE_MF.value - SAMPLE_MF.invested;
+  const invested = mfInvested(portfolio);
+  const mfGain = mfValue(portfolio) - invested;
+  const rd = holdingsFor(portfolio, null, "central").rd;
+  const rdPaid = portfolio.recurringDeposits.reduce((s, r) => s + r.instalmentsPaid, 0);
+  const rdTotal = portfolio.recurringDeposits.reduce((s, r) => s + r.instalmentsTotal, 0);
 
   const details: Record<ProductKey, ReactNode> = {
     fd: (
       <>
-        <Detail label="Deposits" value={String(SAMPLE_FDS.length)} />
-        <Detail label="Avg. rate" value={`${fdRate.toFixed(2)}% p.a.`} />
+        <Detail label="Deposits" value={String(portfolio.fixedDeposits.length)} />
+        <Detail label="Avg. rate" value={`${fdAverageRate(portfolio).toFixed(2)}% p.a.`} />
       </>
     ),
     mf: (
       <>
-        <Detail label="Funds · SIP" value={`${SAMPLE_MF.funds} · ${formatINR(SAMPLE_MF.monthlySip)}/mo`} />
+        <Detail
+          label="Funds · SIP"
+          value={`${portfolio.mutualFunds.length} · ${formatINR(mfMonthlySip(portfolio))}/mo`}
+        />
         <Detail
           label="Gain"
-          value={`+${formatINR(mfGain)} (${formatPct(pct(mfGain, SAMPLE_MF.invested))})`}
-          valueClassName="text-ok-ink"
+          value={`${mfGain >= 0 ? "+" : "−"}${formatINR(Math.abs(mfGain))} (${formatPct(pct(mfGain, invested))})`}
+          valueClassName={mfGain >= 0 ? "text-ok-ink" : "text-warn-ink"}
         />
       </>
     ),
-    rd: (
-      <>
-        <Detail label="Instalment" value={`${formatINR(SAMPLE_RD.monthly)}/mo · ${SAMPLE_RD.ratePct}%`} />
-        <div className="flex flex-col gap-1">
-          <Progress
-            value={pct(SAMPLE_RD.instalmentsPaid, SAMPLE_RD.instalmentsTotal)}
-            aria-label="RD instalments paid"
-            aria-valuetext={`${SAMPLE_RD.instalmentsPaid} of ${SAMPLE_RD.instalmentsTotal} instalments paid`}
-          />
-          <span className="text-xs text-muted-foreground">
-            {SAMPLE_RD.instalmentsPaid} of {SAMPLE_RD.instalmentsTotal} instalments paid
-          </span>
-        </div>
-      </>
-    ),
+    rd:
+      rdTotal === 0 ? (
+        <Detail label="Recurring deposits" value="None" />
+      ) : (
+        <>
+          <Detail label="Instalment" value={`${formatINR(rd.monthly)}/mo · ${rd.ratePct.toFixed(2)}%`} />
+          <div className="flex flex-col gap-1">
+            <Progress
+              value={pct(rdPaid, rdTotal)}
+              aria-label="RD instalments paid"
+              aria-valuetext={`${rdPaid} of ${rdTotal} instalments paid`}
+            />
+            <span className="text-xs text-muted-foreground">
+              {rdPaid} of {rdTotal} instalments paid
+            </span>
+          </div>
+        </>
+      ),
   };
 
   return (
-    <Tile span="4x1" tag="Sample data" title="Your portfolio">
+    <Tile span="4x1" tag="Your accounts" title="Your portfolio">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <p className="flex flex-col">
           <span className="text-xs text-muted-foreground">Current value</span>

@@ -5,7 +5,7 @@ import { authUserSchema } from "@app/shared";
 import { createApp } from "../src/app";
 import { MAX_FAILED_LOGINS } from "../src/auth/loginLimiter";
 import { createRagService } from "../src/rag/service";
-import { TEST_ORIGIN, TEST_PASSWORD, testAuthDeps } from "./authHelpers";
+import { TEST_ORIGIN, TEST_PASSWORD, testAuthDeps, testDataDeps } from "./authHelpers";
 import { testRagConfig } from "./rag/helpers";
 
 const servers: Server[] = [];
@@ -15,7 +15,8 @@ afterEach(() => {
 
 async function startApi() {
   const rag = createRagService(testRagConfig({}), () => {});
-  const server = createServer(createApp({ rag, auth: testAuthDeps() }));
+  const auth = testAuthDeps();
+  const server = createServer(createApp({ rag, auth, ...testDataDeps(auth.users) }));
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

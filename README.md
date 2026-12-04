@@ -1,4 +1,4 @@
-# AI Friday · Team 5: FD Copilot (secure BFSI app shell + RAG)
+# AI Friday · Team 5: Agent (secure BFSI app shell + RAG)
 
 A Vite + React 18 + TypeScript client and an Express API, styled with Glass Bento (`docs/THEME_SPEC.md`).
 The **Copilot chat** (`/chat`) is the FD Maturity Assistant: a Retrieval-Augmented Generation (RAG)
@@ -23,7 +23,7 @@ Open http://localhost:5173. Signed-out visitors always land on the **sign-in pag
 | Banker   | `banker`      | `DEMO_BANKER_PASSWORD`          | "Branch servicing" dashboard |
 
 Passwords must be at least 12 characters; an account is only created when its password is set. Signing in on
-the wrong tab fails exactly like a wrong password. The FD Copilot (`/chat`) is available to both roles.
+the wrong tab fails exactly like a wrong password. The Agent (`/chat`) is available to both roles.
 
 Public pages (no sign-in): `/forgot-password`, `/register`, `/help`, `/security`, `/privacy`, `/terms`.
 "Lumen Bank" is a fictional demo bank; all figures are placeholders.

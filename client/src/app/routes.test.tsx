@@ -22,6 +22,8 @@ function mockServer(me: typeof CUSTOMER | null) {
       return new Response(null, { status: 204 });
     }
     if (url === "/api/copilot/status") return jsonResponse({ state: "indexing" });
+    if (url === "/api/portfolio")
+      return jsonResponse({ fixedDeposits: [], recurringDeposits: [], mutualFunds: [] });
     return jsonResponse({ error: "Not found" }, { status: 404 });
   });
 }
@@ -55,6 +57,8 @@ describe("routing and the sign-in gate", () => {
       if (url === "/api/auth/login") return jsonResponse(CUSTOMER);
       if (url === "/api/auth/me") return jsonResponse({ error: "Not signed in." }, { status: 401 });
       if (url === "/api/copilot/status") return jsonResponse({ state: "indexing" });
+      if (url === "/api/portfolio")
+        return jsonResponse({ fixedDeposits: [], recurringDeposits: [], mutualFunds: [] });
       return jsonResponse({ error: "Not found" }, { status: 404 });
     });
     const { router } = renderRoutes(routes, "/chat");
@@ -62,7 +66,7 @@ describe("routing and the sign-in gate", () => {
     await u.type(await screen.findByLabelText(/^Customer ID or email/), "customer");
     await u.type(screen.getByLabelText(/^Password/), "a-password-here");
     await u.click(screen.getByRole("button", { name: /sign in as customer/i }));
-    expect(await screen.findByRole("heading", { name: /FD Copilot/ })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Agent/ })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/chat");
   });
 

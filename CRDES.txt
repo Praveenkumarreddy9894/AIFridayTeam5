@@ -1,0 +1,4 @@
+Field	Value
+Tab	Customer
+Username	customer
+Password	1mw66SyU0k_MySED

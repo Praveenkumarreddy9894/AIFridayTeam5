@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chunk, loadChunks } from "../../src/rag/documents";
+import { chunk, chunkMarkdown, loadChunks } from "../../src/rag/documents";
 import { tableChunksFromPage } from "../../src/rag/pdfTables";
 import { createKeywordIndex, tokenize } from "../../src/rag/keywordIndex";
 import { KNOWLEDGE_DIR } from "./helpers";
@@ -13,6 +13,18 @@ describe("chunk", () => {
 
   it("rejects an overlap that would never advance", () => {
     expect(() => chunk("abc", 10, 10)).toThrow();
+  });
+});
+
+describe("chunkMarkdown", () => {
+  it("starts every chunk of a long section with its heading", () => {
+    const md = `# Title\n\nIntro.\n\n## Demo Fund\n\n${"Holdings line. ".repeat(80)}\n\n## Empty\n\n### Q1\nAnswer.`;
+    const parts = chunkMarkdown(md, 400, 50);
+    expect(parts[0]).toBe("# Title\n\nIntro.");
+    const fund = parts.filter((p) => p.startsWith("Demo Fund\n"));
+    expect(fund.length).toBeGreaterThan(1);
+    expect(parts.at(-1)).toBe("Q1\nAnswer.");
+    expect(parts.some((p) => p.startsWith("Empty"))).toBe(false);
   });
 });
 
@@ -53,6 +65,7 @@ describe("loadChunks (real knowledge base)", () => {
         "fd_faq.md",
         "fd_interest_rates.md",
         "fd_maturity_policy.md",
+        "mf_faq.md",
         "premature_withdrawal_and_closure.md",
       ]),
     );

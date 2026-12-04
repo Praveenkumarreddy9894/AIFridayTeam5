@@ -3,7 +3,7 @@ import { AppShell } from "@/components/AppShell";
 import { CopilotConversation, CopilotStatusBadge } from "@/copilot/CopilotConversation";
 import { useCopilot } from "@/copilot/copilotContext";
 
-/** Full-page FD Copilot. Shares its conversation with the floating chat window. */
+/** Full-page Agent. Shares its conversation with the floating chat window. */
 export function ChatPage() {
   const { status } = useCopilot();
   return (
@@ -14,7 +14,7 @@ export function ChatPage() {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 id="chat-title" className="flex items-center gap-2 text-xl font-bold tracking-[-0.5px]">
-            <Sparkles className="size-5 text-acc-ink" aria-hidden /> FD Copilot
+            <Sparkles className="size-5 text-acc-ink" aria-hidden /> Agent
           </h1>
           <CopilotStatusBadge status={status} />
         </div>

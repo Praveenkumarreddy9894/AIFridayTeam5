@@ -1,6 +1,8 @@
 import { createBrowserRouter } from "react-router-dom";
 import { RedirectIfSignedIn, RequireAuth } from "@/auth/guards";
 import { ThemePreview } from "@/app/ThemePreview";
+import { GoalFormPage } from "@/goals/GoalFormPage";
+import { PrepPage } from "@/goals/PrepPage";
 import { ChatPage } from "@/pages/Chat";
 import { ForgotPasswordPage } from "@/pages/ForgotPassword";
 import { HomePage } from "@/pages/Home";
@@ -35,6 +37,9 @@ export const routes = [
     children: [
       { path: "/", element: <HomePage /> },
       { path: "/chat", element: <ChatPage /> },
+      { path: "/goals/new", element: <GoalFormPage /> },
+      { path: "/goals/:id/edit", element: <GoalFormPage /> },
+      { path: "/prep", element: <PrepPage /> },
       { path: "/theme", element: <ThemePreview /> },
     ],
   },

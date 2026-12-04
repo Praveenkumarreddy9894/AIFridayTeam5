@@ -79,9 +79,9 @@ describe("ChatPage", () => {
   it("renders the greeting, a polite live thread, the KB status and a disabled send button", async () => {
     mockApi(() => json(ANSWER));
     renderChat();
-    expect(screen.getByRole("heading", { name: /FD Copilot/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Agent/ })).toBeInTheDocument();
     expect(thread()).toHaveAttribute("aria-live", "polite");
-    expect(within(thread()).getByText(/Hi, I'm the FD Copilot/)).toBeInTheDocument();
+    expect(within(thread()).getByText(/Hi, I'm the Agent/)).toBeInTheDocument();
     expect(sendButton()).toBeDisabled();
     expect(await screen.findByText(/175 passages/)).toBeInTheDocument();
     expect(screen.getByText("AI answers")).toBeInTheDocument();

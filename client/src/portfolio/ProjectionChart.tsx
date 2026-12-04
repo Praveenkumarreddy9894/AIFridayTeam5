@@ -1,7 +1,7 @@
-import type { GoalPlan, ProjectionPoint } from "@/lib/goalPlanner";
+import type { GoalPlan, ProjectionPoint } from "@app/shared";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn, formatINR, formatINRCompact } from "@/lib/utils";
-import { PRODUCTS, SERIES_BG } from "@/portfolio/samplePortfolio";
+import { PRODUCTS, SERIES_BG } from "@/portfolio/portfolioModel";
 
 /** Stack order from the baseline up: FD, MF, RD (keeps the red and amber series apart). */
 const STACK = ["fd", "mf", "rd"] as const;
